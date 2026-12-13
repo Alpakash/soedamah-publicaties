@@ -371,7 +371,16 @@
   heads.forEach((head,i)=>contents.append(anchor(head,sections[i],head.textContent)));
   const explore=anchor(root,'verdieping','Kaart en tijdlijn ↓');
   const top=anchor(article.querySelector('h1'),'titel','↑ Begin');
-  bar.append(menu,explore,top);
+  const progress=el('progress','','wg-progress');
+  progress.max=100;
+  progress.value=0;
+  progress.setAttribute('aria-label','Leesvoortgang van de tekst');
+  bar.append(menu,explore,top,progress);
+  menu.addEventListener('toggle',()=>{
+    if(menu.open && bar.getBoundingClientRect().top>window.innerHeight*.25) {
+      bar.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  });
   bar.addEventListener('keydown',e=>{
     if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}
   });
@@ -406,6 +415,7 @@
           actions.append(button('Alle voetnoten',()=>readAt(heads[7])),button('Terug naar de tekst',()=>modal.close()));
         });
         ref.className='wg-ref';
+        ref.dataset.number=String(n);
         ref.setAttribute('aria-label','Voetnoot '+n);
         ref.setAttribute('aria-haspopup','dialog');
         return ref;
@@ -416,6 +426,23 @@
   body.after(root,book);
   root.append(button('↑ Terug naar de tekst',()=>readAt(heads[0])));
   article.classList.add('wg-ready');
+  // De voortgang geldt alleen voor de publicatie, tot aan de verdieping.
+  const compact=matchMedia('(max-width: 720px)');
+  let pending=false;
+  function updateProgress() {
+    if (!compact.matches || pending) return;
+    pending=true;
+    requestAnimationFrame(()=>{
+      pending=false;
+      const rect=body.getBoundingClientRect();
+      const current=Math.round(100*(window.innerHeight-rect.top)/rect.height);
+      const value=Math.min(100,Math.max(0,current));
+      if (value!==progress.value) progress.value=value;
+    });
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
   if(location.hash.startsWith('#wg-')){
     const target=document.getElementById(location.hash.slice(1));
     if(target && article.contains(target)) target.scrollIntoView();
