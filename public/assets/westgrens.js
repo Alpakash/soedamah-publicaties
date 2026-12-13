@@ -357,16 +357,11 @@
   atlas.tabIndex=-1;
   atlas.setAttribute('aria-label','Interactieve kaart van het grensgeschil');
   const controls=el('div','','wa-views');
-  const surface=el('div','','wa-surface');
   const map=el('div','','wa-map');
   const preview=el('div','','wa-preview');
   const details=el('details','','wa-key');
-  const sheet=el('dialog','','wa-sheet');
-  sheet.setAttribute('aria-label','Kaart op volledig scherm');
-  const toolbar=el('div','','wa-toolbar');
   const canvas=el('div','','wa-canvas');
   const hint=el('span','','wa-hint');
-  const description=el('div','','wa-description');
   const summary=el('div','','wa-summary');
   const message=el('span','','wa-announcement');
   message.setAttribute('role','status');
@@ -410,119 +405,18 @@
   lines.setAttribute('viewBox','0 0 600 600');
   lines.setAttribute('aria-hidden','true');
   map.append(lines);
-  surface.append(map);
-  canvas.append(surface);
-  const large=button('Vergroot',expand);
-  large.setAttribute('aria-label','Vergroot kaart tot volledig scherm');
+  canvas.append(map);
   const register=button('Zoeken',showList);
   register.setAttribute('aria-label','Zoeken in gebeurtenissen');
   const switcher=el('div','','wa-switch');
   ['Regio','Overleg'].forEach((name,i)=>switcher.append(button(name,()=>{
     if(view!==i) draw(i,i?24:18);
   })));
-  controls.append(switcher,register,large);
+  controls.append(switcher,register);
   atlas.append(canvas);
-  const minus=button('−',()=>scale(zoom/1.45));
-  const plus=button('+',()=>scale(zoom*1.45));
-  minus.setAttribute('aria-label','Uitzoomen');
-  plus.setAttribute('aria-label','Inzoomen');
-  const reset=button('Hele kaart',()=>scale(1));
-  const dismiss=button('Sluiten ×',()=>collapse());
-  const meter=el('output','100%');
-  meter.setAttribute('aria-label','Zoomniveau');
-  toolbar.append(minus,meter,plus,reset,dismiss);
-  const fullCopy=el('div','','wa-full-copy');
-  fullCopy.setAttribute('role','status');
-  const fullRead=button('Bekijk in hoofdstuk',()=>goToText(chosen,chosenSite));
-  description.append(fullCopy,fullRead);
-  sheet.append(toolbar,description);
-  const viewport=el('div','','wa-viewport');
-  viewport.tabIndex=0;
-  viewport.setAttribute('role','region');
-  viewport.setAttribute('aria-label','Kaart. Verschuif met de pijltjestoetsen.');
-  description.before(viewport);
-  let zoom=1, saved=null;
-  function scale(value,x=viewport.clientWidth/2,y=viewport.clientHeight/2) {
-    const dx=(viewport.scrollLeft+x-surface.offsetLeft)/surface.offsetWidth;
-    const dy=(viewport.scrollTop+y-surface.offsetTop)/surface.offsetHeight;
-    zoom=Math.min(5,Math.max(1,value));
-    surface.style.width=Math.round(Math.min(viewport.clientWidth,viewport.clientHeight)*zoom)+'px';
-    viewport.scrollLeft=surface.offsetLeft+dx*surface.offsetWidth-x;
-    viewport.scrollTop=surface.offsetTop+dy*surface.offsetHeight-y;
-    meter.textContent=Math.round(zoom*100)+'%';
-    minus.disabled=zoom===1;
-    plus.disabled=zoom===5;
-  }
-  function expand() {
-    fullSummary();
-    viewport.append(surface);
-    sheet.showModal();
-    scale(zoom);
-    if(saved) {
-      viewport.scrollLeft=saved[0];
-      viewport.scrollTop=saved[1];
-    }
-    dismiss.focus({preventScroll:true});
-  }
-  function collapse() {
-    if(!sheet.open) return;
-    saved=[viewport.scrollLeft,viewport.scrollTop];
-    touches.clear();
-    dragged=false;
-    sheet.close();
-    surface.style.removeProperty('width');
-    canvas.append(surface);
-    restoreCard();
-  }
-  sheet.oncancel=e=>{ e.preventDefault(); collapse(); };
-  window.addEventListener('resize',()=>{ if(sheet.open) scale(zoom); });
-  viewport.onkeydown=e=>{
-    if(e.key==='+' || e.key==='=') plus.click();
-    if(e.key==='-') minus.click();
-    if(e.key==='0') reset.click();
-  };
-  // De kaart in de pagina laat scrollen en browserzoom ongemoeid.
-  const touches=new Map();
-  let dragged=false;
-  const distance=()=>{
-    const [a,b]=touches.values();
-    return Math.hypot(a.x-b.x,a.y-b.y);
-  };
-  viewport.onpointerdown=e=>{
-    if(e.button!==0) return;
-    if(!touches.size) dragged=false;
-    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(touches.size>1) dragged=true;
-  };
-  viewport.onpointermove=e=>{
-    const point=touches.get(e.pointerId);
-    if(!point) return;
-    const dx=e.clientX-point.x, dy=e.clientY-point.y;
-    if(!dragged && Math.hypot(dx,dy)<6) return;
-    dragged=true;
-    viewport.setPointerCapture(e.pointerId);
-    const before=touches.size===2 && distance();
-    point.x=e.clientX;
-    point.y=e.clientY;
-    if(before){
-      const [a,b]=touches.values(), r=viewport.getBoundingClientRect();
-      scale(zoom*distance()/before,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
-    }else{
-      viewport.scrollLeft-=dx;
-      viewport.scrollTop-=dy;
-    }
-  };
-  viewport.onpointerup=viewport.onpointercancel=e=>touches.delete(e.pointerId);
-  viewport.addEventListener('click',e=>{
-    if(dragged && e.detail){e.preventDefault();e.stopPropagation();}
-  },true);
   function card(id,site) {
     const item=events[id];
     summary.replaceChildren(el('span',site[0]+'  ·  '+item.date),el('h2',item.title),el('p',blurbs[id]));
-  }
-  function fullSummary() {
-    const item=events[chosen];
-    fullCopy.replaceChildren(el('strong',chosenSite[0]+' · '+item.date+' — '+item.title),el('span',blurbs[chosen]));
   }
   function restoreCard(){
     const active=places[view].indexOf(chosenSite);
@@ -541,11 +435,9 @@
     chosen=id;
     chosenSite=site;
     restoreCard();
-    if(sheet.open) fullSummary();
-    else if(announce) message.textContent=site[0]+'. '+events[id].title+'. '+blurbs[id];
+    if(announce) message.textContent=site[0]+'. '+events[id].title+'. '+blurbs[id];
   }
   function draw(layer,id,place=placeFor(id,layer)) {
-    if(view!==layer){saved=null;zoom=1;}
     view=layer;
     map.classList.toggle('wa-world',!!view);
     map.replaceChildren(lines);
@@ -579,7 +471,7 @@
       };
       for(const b of [tag,dot]) {
         b.onpointerenter=e=>{
-          if(e.pointerType==='mouse' && !sheet.open && passage.hidden &&
+          if(e.pointerType==='mouse' && passage.hidden &&
              !options.contains(document.activeElement) && matchMedia('(min-width:901px)').matches) peek();
         };
       }
@@ -595,11 +487,10 @@
     map.onpointerleave=restoreCard;
     selectPlace(id,place,false);
   }
-  function toMap(full=false) {
+  function toMap() {
     if(modal.open) modal.close();
-    if(full && !sheet.open) expand();
     const pin=map.querySelector('.wa-tag[aria-current]');
-    if(!sheet.open) canvas.scrollIntoView({block:'center',behavior:'instant'});
+    canvas.scrollIntoView({block:'center',behavior:'instant'});
     pin?.focus({preventScroll:true});
   }
   function locate(id,layer=0) {
@@ -646,17 +537,14 @@
     input.focus({preventScroll:true});
   }
   function goToText(id,site,write=true){
-    const fromFull=sheet.open || (station.isConnected && station.dataset.full==='true' && station.contains(document.activeElement));
-    collapse();
     if(modal.open) modal.close();
     const layer=places[1].includes(site)?1:0;
     draw(layer,id,site);
     const target=starts[id];
     const back=button('← Terug naar de kaart',()=>{
-      history.replaceState({atlas:true,full:fromFull},'','#wg-kaart');
-      toMap(fromFull);
+      history.replaceState({atlas:true},'','#wg-kaart');
+      toMap();
     });
-    station.dataset.full=String(fromFull);
     station.replaceChildren(back,el('div',site[0]+'   /   '+shortId(id)+' · '+events[id].date,'wg-label'),el('h3',events[id].title));
     const links=el('details','');
     links.append(el('summary','Meer over '+site[0]),...site[5].filter(n=>n!==id).map(n=>eventLink(n,site)));
@@ -668,7 +556,7 @@
     target.before(station);
     if(write){
       const state={westgrens:id,layer,site:places[layer].indexOf(site)};
-      if(!Number.isInteger(history.state?.westgrens)) history.replaceState({atlas:true,full:fromFull},'','#wg-kaart');
+      if(!Number.isInteger(history.state?.westgrens)) history.replaceState({atlas:true},'','#wg-kaart');
       history.pushState(state,'','#'+target.id);
     }
     station.focus({preventScroll:true});
@@ -676,12 +564,12 @@
   }
   window.addEventListener('popstate',e=>{
     const state=e.state;
-    if(state?.atlas) requestAnimationFrame(()=>toMap(state.full));
+    if(state?.atlas) requestAnimationFrame(()=>toMap());
     else if(Number.isInteger(state?.westgrens)) requestAnimationFrame(()=>goToText(state.westgrens,places[state.layer][state.site],false));
   });
   draw(0,18);
 
-  details.innerHTML='<summary>Hoe lees je de kaart?</summary><p>Kies een plaats voor een korte uitleg. Met ‘Lees verder’ lees je de originele passage bij de kaart. Met ‘Bekijk in hoofdstuk’ ga je naar die plek in de tekst. Kies ‘Zoeken’ voor alle passages of ‘Vergroot’ om in te zoomen.</p><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
+  details.innerHTML='<summary>Hoe lees je de kaart?</summary><p>Kies een plaats voor een korte uitleg. Met ‘Lees verder’ lees je de originele passage bij de kaart. Met ‘Bekijk in hoofdstuk’ ga je naar die plek in de tekst. Met ‘Zoeken’ vind je passages op plaats, jaar of letter.</p><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
   const groups = [
     ['6 kernmomenten',[15,16,18,22,29,36]],
     ['Achtergrond',events.slice(0,14).map((_,i)=>i)],
@@ -919,7 +807,7 @@
   const tools=el('div','','wa-tools');
   tools.append(controls,hint);
   opening.append(titlePage,atlas,preview,tools);
-  opening.after(details,sheet);
+  opening.after(details);
   const date=article.querySelector('.article-meta');
   if(date) details.after(date);
   const header=document.querySelector('.site-header .header-inner');
