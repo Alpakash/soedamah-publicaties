@@ -296,7 +296,7 @@
     'Sanders tekent de Boven-Corantijn als de brede voortzetting van de rivier. Zijn kaart raakt zoek.',
     'Twee gouverneurs leggen afspraken over de westoever vast. Wat betekenden die voor de hele rivier?',
     'Schomburgk tekent een zijtak die hij niet nader onderzoekt. Op latere kaarten geldt de Coeroeni als grens.',
-    'Brown meet bij de mondingen 272 en 138 yard. De breedste tak volgt een andere route dan de kaarten suggereren.',
+    'De New River is bijna twee keer zo breed als de Coeroeni. Toch geldt op de kaart die Brown bij zich heeft de smallere rivier als hoofdloop.',
     'Een uitspraak over de grens met Venezuela verwijst ook naar de oorsprong van de Koetari.',
     'Suriname beroept zich op een uitgifte van twee hectare in erfpacht aan de rechteroever. Het perceel is hier niet exact gelokaliseerd.',
     'Een voorstel over de westoever raakt ook de richting van de zeegrens. Het ontwerp blijft ongetekend.',
@@ -367,6 +367,43 @@
   const canvas=el('div','','wa-canvas');
   const hint=el('span','','wa-hint');
   const description=el('div','','wa-description');
+  const summary=el('div','','wa-summary');
+  const message=el('span','','wa-announcement');
+  message.setAttribute('role','status');
+  message.setAttribute('aria-atomic','true');
+  const passage=el('div','','wa-passage');
+  passage.id='wg-kaarttekst';
+  passage.hidden=true;
+  const more=button('Lees verder',()=>{
+    if(!passage.hidden){fold();return;}
+    const sourceText=el('div','','wa-excerpt');
+    source(events[chosen].parts,sourceText);
+    const again=button('Tekst inklappen',()=>{
+      fold();
+      more.focus({preventScroll:true});
+      more.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    passage.replaceChildren(sourceText,again);
+    passage.hidden=false;
+    more.textContent='Tekst inklappen';
+    more.setAttribute('aria-expanded','true');
+    // Maak alleen de eerste regels zichtbaar als ze buiten beeld vallen.
+    const below=passage.getBoundingClientRect().top+Math.min(170,innerHeight/2)-innerHeight;
+    if(below>0) window.scrollBy({top:below,behavior:'instant'});
+  });
+  more.setAttribute('aria-controls',passage.id);
+  more.setAttribute('aria-expanded','false');
+  const jumpText=button('Bekijk in hoofdstuk',()=>goToText(chosen,chosenSite));
+  const options=el('div','','wa-options');
+  options.append(more,jumpText);
+  preview.append(summary,options,passage,message);
+  let chosen=18,chosenSite=placeFor(18);
+  function fold(){
+    passage.hidden=true;
+    passage.replaceChildren();
+    more.textContent='Lees verder';
+    more.setAttribute('aria-expanded','false');
+  }
   const station=el('div','','wa-station');
   station.tabIndex=-1;
   const lines=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -377,14 +414,14 @@
   canvas.append(surface);
   const large=button('Vergroot',expand);
   large.setAttribute('aria-label','Vergroot kaart tot volledig scherm');
-  const register=button('Lijst',showList);
-  register.setAttribute('aria-label','Lijst van gebeurtenissen doorzoeken');
+  const register=button('Zoeken',showList);
+  register.setAttribute('aria-label','Zoeken in gebeurtenissen');
   const switcher=el('div','','wa-switch');
   ['Regio','Overleg'].forEach((name,i)=>switcher.append(button(name,()=>{
     if(view!==i) draw(i,i?24:18);
   })));
   controls.append(switcher,register,large);
-  atlas.append(canvas,controls,hint);
+  atlas.append(canvas);
   const minus=button('−',()=>scale(zoom/1.45));
   const plus=button('+',()=>scale(zoom*1.45));
   minus.setAttribute('aria-label','Uitzoomen');
@@ -394,8 +431,11 @@
   const meter=el('output','100%');
   meter.setAttribute('aria-label','Zoomniveau');
   toolbar.append(minus,meter,plus,reset,dismiss);
+  const fullCopy=el('div','','wa-full-copy');
+  fullCopy.setAttribute('role','status');
+  const fullRead=button('Bekijk in hoofdstuk',()=>goToText(chosen,chosenSite));
+  description.append(fullCopy,fullRead);
   sheet.append(toolbar,description);
-  description.textContent='Sleep om te verschuiven. Kies een plaats om de passage te lezen.';
   const viewport=el('div','','wa-viewport');
   viewport.tabIndex=0;
   viewport.setAttribute('role','region');
@@ -414,7 +454,7 @@
     plus.disabled=zoom===5;
   }
   function expand() {
-    description.textContent='Sleep om te verschuiven. Kies een plaats om de passage te lezen.';
+    fullSummary();
     viewport.append(surface);
     sheet.showModal();
     scale(zoom);
@@ -432,7 +472,7 @@
     sheet.close();
     surface.style.removeProperty('width');
     canvas.append(surface);
-    map.onpointerleave();
+    restoreCard();
   }
   sheet.oncancel=e=>{ e.preventDefault(); collapse(); };
   window.addEventListener('resize',()=>{ if(sheet.open) scale(zoom); });
@@ -476,9 +516,31 @@
   viewport.addEventListener('click',e=>{
     if(dragged && e.detail){e.preventDefault();e.stopPropagation();}
   },true);
-  function card(id,place) {
+  function card(id,site) {
     const item=events[id];
-    preview.replaceChildren(el('span',place[0]+'   /   '+shortId(id)+' · '+item.date),el('strong',item.title),el('p',blurbs[id]));
+    summary.replaceChildren(el('span',site[0]+'  ·  '+item.date),el('h2',item.title),el('p',blurbs[id]));
+  }
+  function fullSummary() {
+    const item=events[chosen];
+    fullCopy.replaceChildren(el('strong',chosenSite[0]+' · '+item.date+' — '+item.title),el('span',blurbs[chosen]));
+  }
+  function restoreCard(){
+    const active=places[view].indexOf(chosenSite);
+    map.querySelectorAll('.wa-tag').forEach((tag,i)=>{
+      tag.classList.remove('wa-peek');
+      if(i===active) tag.setAttribute('aria-current','location');
+      else tag.removeAttribute('aria-current');
+      lines.children[i].classList.toggle('is-current',i===active);
+    });
+    card(chosen,chosenSite);
+  }
+  function selectPlace(id,site,announce=true){
+    if(chosen!==id || chosenSite!==site) fold();
+    chosen=id;
+    chosenSite=site;
+    restoreCard();
+    if(sheet.open) fullSummary();
+    else if(announce) message.textContent=site[0]+'. '+events[id].title+'. '+blurbs[id];
   }
   function draw(layer,id,place=placeFor(id,layer)) {
     if(view!==layer){saved=null;zoom=1;}
@@ -496,14 +558,14 @@
       line.innerHTML='<path d="M'+x+' '+y+' L'+lx+' '+ly+'"/><circle cx="'+x+'" cy="'+y+'" r="7"/>';
       line.classList.toggle('is-current',active);
       lines.append(line);
-      const tag=button(name,()=>goToText(dest,site));
+      const tag=button(name,()=>selectPlace(dest,site));
       tag.className='wa-tag';
       tag.style.left=lx/6+'%';
       tag.style.top=ly/6+'%';
       tag.setAttribute('aria-label',name+' · '+shortId(dest)+' · '+events[dest].title);
       if(active) tag.setAttribute('aria-current','location');
       const dot=el('span','');
-      dot.onclick=()=>goToText(dest,site);
+      dot.onclick=()=>selectPlace(dest,site);
       dot.className='wa-target';
       dot.setAttribute('aria-hidden','true');
       dot.style.left=x/6+'%';
@@ -512,41 +574,41 @@
         for(const pin of map.querySelectorAll('.wa-tag')) pin.classList.toggle('wa-peek',pin===tag);
         for(const g of lines.children) g.classList.toggle('is-current',g===line);
         card(dest,site);
-        if(sheet.open) description.textContent=events[dest].date+' · '+events[dest].title;
       };
       for(const b of [tag,dot]) {
-        b.onpointerenter=e=>{if(e.pointerType==='mouse' && !touches.size) peek();};
-        b.onfocus=peek;
+        b.onpointerenter=e=>{if(e.pointerType==='mouse' && !sheet.open && passage.hidden && matchMedia('(min-width:901px)').matches) peek();};
       }
       map.append(dot,tag);
     });
     if(!view){
-      // Ook het gearceerde vlak zelf opent de passage over het Tigri-gebied.
+      // Ook het gearceerde vlak zelf kiest de passage over het Tigri-gebied.
       const area=el('span','','wa-tigri');
       area.setAttribute('aria-hidden','true');
-      area.onclick=()=>goToText(place===places[0][7]?id:primary[0][7],places[0][7]);
+      area.onclick=()=>selectPlace(place===places[0][7]?id:primary[0][7],places[0][7]);
       map.prepend(area);
     }
-    map.onpointerleave=()=>{
-      if(sheet.open) return;
-      for(const pin of map.querySelectorAll('.wa-tag')) pin.classList.remove('wa-peek');
-      [...lines.children].forEach((g,i)=>g.classList.toggle('is-current',places[view][i]===place));
-      card(id,place);
-    };
-    card(id,place);
+    map.onpointerleave=restoreCard;
+    selectPlace(id,place,false);
   }
   function toMap(full=false) {
     if(modal.open) modal.close();
-    atlas.focus({preventScroll:true});
-    atlas.scrollIntoView({block:'center',behavior:'instant'});
     if(full && !sheet.open) expand();
+    const pin=map.querySelector('.wa-tag[aria-current]');
+    if(!sheet.open) canvas.scrollIntoView({block:'center',behavior:'instant'});
+    pin?.focus({preventScroll:true});
   }
   function locate(id,layer=0) {
     draw(layer,id);
     toMap();
   }
   function eventLink(id,site) {
-    const link=button('',()=>goToText(id,site));
+    const link=button('',()=>{
+      if(!modal.open){goToText(id,site);return;}
+      modal.close();
+      draw(view,id,site);
+      more.focus({preventScroll:true});
+      summary.scrollIntoView({block:'nearest',behavior:'instant'});
+    });
     link.append(el('span',shortId(id)+' · '+events[id].date),el('strong',events[id].title));
     return link;
   }
@@ -614,7 +676,7 @@
   });
   draw(0,18);
 
-  details.innerHTML='<summary>Hoe lees je de kaart?</summary><p>Kies een plaats om naar een passage te gaan. Bij de passage vind je ook de andere gebeurtenissen op die plek. Via Lijst kun je alle gebeurtenissen op de gekozen kaart doorzoeken. Gebruik Vergroot om de kaart te verschuiven en in te zoomen.</p><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
+  details.innerHTML='<summary>Hoe lees je de kaart?</summary><p>Kies een plaats voor een korte uitleg. Met ‘Lees verder’ lees je de originele passage bij de kaart. Met ‘Bekijk in hoofdstuk’ ga je naar die plek in de tekst. Kies ‘Zoeken’ voor alle passages of ‘Vergroot’ om in te zoomen.</p><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
   const groups = [
     ['6 kernmomenten',[15,16,18,22,29,36]],
     ['Achtergrond',events.slice(0,14).map((_,i)=>i)],
@@ -842,18 +904,16 @@
   if(subtitle.length) title.replaceChildren(name,el('span',': '),el('em',subtitle.join(': ')));
   title.before(opening);
   const ctas=el('div','','wa-ctas');
-  const readLink=el('a','Lees het hoofdstuk ↓');
+  const readLink=el('a','Begin met lezen ↓');
   readLink.href='#wg-inleiding';
   intro.id='wg-inleiding';
   intro.tabIndex=-1;
-  const timeLink=el('a','Tijdlijn');
-  timeLink.href='#wg-verdieping';
-  timeLink.onclick=()=>mode(0);
-  ctas.append(readLink,timeLink);
-  const ask=el('p','Welke riviertak bepaalt de grens?');
-  const prompt=el('p','Kies een plaats en spring naar de tekst.','wa-prompt');
-  titlePage.append(el('div','Lachman Soedamah   /   Hoofdstuk 2','wa-author'),title,ask,prompt,ctas);
-  opening.append(titlePage,atlas,preview);
+  ctas.append(readLink);
+  const prompt=el('p','Kies een plek voor een korte uitleg.','wa-prompt');
+  titlePage.append(el('div','Lachman Soedamah   /   Hoofdstuk 2','wa-author'),title,ctas,prompt);
+  const tools=el('div','','wa-tools');
+  tools.append(controls,hint);
+  opening.append(titlePage,atlas,preview,tools);
   opening.after(details,sheet);
   const date=article.querySelector('.article-meta');
   if(date) details.after(date);
@@ -906,9 +966,9 @@
   updateProgress();
   function showTimeline() {
     mode(0);
-    root.scrollIntoView({block:'start'});
+    root.focus({preventScroll:true});
   }
-  for(const link of [atlasLink,explore]) link.addEventListener('click',()=>showTimeline());
+  for(const link of [atlasLink,explore]) link.addEventListener('click',showTimeline);
   if(location.hash.startsWith('#wg-')){
     const target=document.getElementById(location.hash.slice(1));
     if(target && article.contains(target)) target.scrollIntoView({behavior:'instant'});
