@@ -5,6 +5,7 @@
   const body = article?.querySelector('.article-body');
   if (!body || !window.HTMLDialogElement?.prototype.showModal) return;
   const blocks = [...body.children].filter(el => el.textContent.trim());
+  const originalParts=new Map(blocks.map(node=>[node,node.cloneNode(true)]));
   const heads = blocks.filter(el => el.matches('h2,h3'));
   const starts = blocks.filter(el => el.firstElementChild?.matches('b,strong') && el.querySelector('br'));
   const labels = starts.map(el => el.firstElementChild.textContent.trim());
@@ -56,11 +57,10 @@
   root.innerHTML = `
     <div class="wg-hero">
       <div class="wg-intro">
-        <div class="wg-label">Suriname compleet? &nbsp; / &nbsp; Hoofdstuk 2</div>
+        <div class="wg-label">Verdieping bij hoofdstuk 2</div>
         <h2>Waar begint<br>de <em>Corantijn?</em></h2>
         <p>Volg de rivier stroomopwaarts en je komt bij een splitsing. Welke tak moet je volgen om de grens te bepalen?</p>
-        <button class="wg-start">Weeg zelf het bewijs →</button>
-        <div class="wg-hint">Of kies een riviertak voor het standpunt van elk land.</div>
+        <div class="wg-hint">Kies een riviertak om de argumenten van Suriname en Guyana te vergelijken.</div>
       </div>
       <div class="wg-map">
         <svg viewBox="0 0 400 320" aria-hidden="true">
@@ -86,7 +86,7 @@
       </div>
     </div>
     <div class="wg-nav" role="group" aria-label="Kies een leeswijze">
-      <button>Tijdlijn</button><button>Standpunten</button><button>Hele tekst</button>
+      <button>Tijdlijn</button><button>Standpunten</button><button class="wg-start">Leesvragen</button>
     </div>
     <div class="wg-panel"></div>
     <dialog aria-labelledby="wg-title">
@@ -96,7 +96,7 @@
     </dialog>`;
   const q = s => root.querySelector(s);
   const panel = q('.wg-panel'), modal = q('dialog'), copy = q('.wg-copy'), actions = q('.wg-actions');
-  const nav = [...root.querySelectorAll('.wg-nav button')];
+  const nav = [...root.querySelectorAll('.wg-nav button:not(.wg-start)')];
   const book = document.createElement('aside');
   book.className = 'wg-book';
   book.innerHTML = '<div><div class="wg-label">Het proefschrift van Lachman Soedamah</div><h2>Suriname compleet?</h2><p>Welke rol kan het volkenrecht spelen bij het oplossen van Surinames grensgeschillen? Lees het onderzoek achter dit fragment.</p><a href="https://publicaties.soedamah.nl/boek/suriname-compleet">Bekijk het volledige proefschrift →</a></div>';
@@ -131,7 +131,9 @@
   function source(parts, target=copy) {
     const numbers = new Set();
     for (const part of parts) {
-      target.append(part.cloneNode(true));
+      const excerpt = originalParts.get(part).cloneNode(true);
+      excerpt.removeAttribute('id');
+      target.append(excerpt);
       for (const n of part.textContent.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹]{2}/g) || []) {
         numbers.add(Number([...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')));
       }
@@ -139,13 +141,12 @@
     const refs = [...numbers].map(n=>notes[n-19]).filter(Boolean);
     if (refs.length) {
       const d = el('details','');
-      d.append(el('summary', 'Voetnoten ('+refs.length+')'), ...refs.map(n=>n.cloneNode(true)));
+      d.append(el('summary', 'Voetnoten ('+refs.length+')'), ...refs.map(n=>el('p',n.textContent)));
       target.append(d);
     }
   }
   function readAt(node) {
     if (modal.open) modal.close();
-    mode(2);
     node.tabIndex = -1;
     node.focus({preventScroll:true});
     node.scrollIntoView({block:'start'});
@@ -200,7 +201,7 @@
   }
   function weigh(i) {
     const item=questions[i];
-    open('Weeg het bewijs   /   '+(i+1)+' van '+questions.length,item.title);
+    open('Leesvraag   /   '+(i+1)+' van '+questions.length,item.title);
     const step=el('progress','','wg-step');
     step.max=questions.length;
     step.value=i+1;
@@ -333,17 +334,9 @@
   }
   function mode(n,refocus=false) {
     nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-    body.hidden = n!==2;
     panel.replaceChildren();
     if (!n) timeline();
     if (n===1) compare();
-    if (n===2) {
-      const links=el('div','','wg-filters');
-      ['Achtergrond','A–W','Standpunten','Oplossing','Voetnoten'].forEach((name,i)=>{
-        links.append(button(name,()=>readAt(heads[[1,2,3,6,7][i]])));
-      });
-      panel.append(links);
-    }
     if (refocus) q('.wg-filters [aria-pressed=true]').focus({preventScroll:true});
   }
   function jump(n) {
@@ -353,14 +346,78 @@
     q('.wg-nav').scrollIntoView({block:'start'});
   }
   nav.forEach((b,i)=>b.onclick=()=>mode(i));
-  const back=button('↑ Tijdlijn',()=>jump(0));
-  back.className='wg-back';
-  root.append(back);
-  body.before(root);
-  body.after(book);
-  article.classList.add('wg-ready');
   mode(0);
-  const updateBack=()=>{back.hidden=body.hidden || body.getBoundingClientRect().top>0 || body.getBoundingClientRect().bottom<0;};
-  addEventListener('scroll',updateBack,{passive:true});
-  updateBack();
+
+  // De tekst is de hoofdingang. De leeswijzer is een afzonderlijke verdieping.
+  const intro=el('div','','wg-abstract');
+  intro.innerHTML=`<div class="wg-label">Inleiding bij het fragment</div>
+    <p>In 1871 volgen de geologen Charles Barrington Brown en James Sawkins de Corantijn stroomopwaarts. Ten zuiden van de watervallen komen twee rivieren samen. Bij de monding meet Brown voor de New River een breedte van 272 yard, voor de Coeroeni 138 yard. Toch geldt op de kaart die ze bij zich hebben de smallere tak als de hoofdloop.</p>
+    <p>Moet een grens de grootste rivierarm volgen? In <em>Suriname compleet?</em> onderzoekt Lachman Soedamah hoe metingen, kaarten, afspraken en het handelen van beide staten in die afweging samenkomen.</p>`;
+  const bar=el('nav','','wg-reader');
+  bar.setAttribute('aria-label','Inhoud van dit artikel');
+  const menu=el('details','');
+  menu.append(el('summary','Inhoud'));
+  const contents=el('div','');
+  menu.append(contents);
+  const anchor=(node,id,title)=>{
+    node.id='wg-'+id;
+    node.tabIndex=-1;
+    const link=el('a',title);
+    link.href='#'+node.id;
+    link.onclick=()=>{menu.open=false;};
+    return link;
+  };
+  const sections=['westgrens','achtergrond','geschil','standpunten','suriname','guyana','oplossing','noten'];
+  heads.forEach((head,i)=>contents.append(anchor(head,sections[i],head.textContent)));
+  const explore=anchor(root,'verdieping','Kaart en tijdlijn ↓');
+  const top=anchor(article.querySelector('h1'),'titel','↑ Begin');
+  bar.append(menu,explore,top);
+  bar.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}
+  });
+  document.addEventListener('click',e=>{if(!menu.contains(e.target)) menu.open=false;});
+  menu.addEventListener('focusout',e=>{if(e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open=false;});
+  starts.forEach((node,i)=>{
+    node.classList.add(i<14?'wg-date':'wg-letter');
+    node.id='wg-'+(i<14?'jaar-'+(i+1):labels[i]);
+  });
+  notes.forEach((note,i)=>{
+    note.classList.add('wg-note');
+    note.id='wg-noot-'+(19+i);
+  });
+  // Pas de lopende tekst pas aan nadat alle losse bronpassages zijn opgebouwd.
+
+  for(const node of between(heads[0],heads[7])){
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+    const texts=[];
+    while(walker.nextNode()) texts.push(walker.currentNode);
+    for (const text of texts) {
+      if(text.parentElement.closest('a,button')) continue;
+      const pieces=text.data.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹]{2})/g);
+      if(pieces.length<2) continue;
+      text.replaceWith(...pieces.map((piece,i)=>{
+        if(i%2===0) return piece;
+        const n=Number([...piece].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
+        const note=notes[n-19];
+        if(!note) return piece;
+        const ref=button(piece,()=>{
+          open('Suriname compleet?','Voetnoot '+n);
+          copy.append(el('p',note.textContent.replace(/^\d+\.\s*/,'')));
+          actions.append(button('Alle voetnoten',()=>readAt(heads[7])),button('Terug naar de tekst',()=>modal.close()));
+        });
+        ref.className='wg-ref';
+        ref.setAttribute('aria-label','Voetnoot '+n);
+        ref.setAttribute('aria-haspopup','dialog');
+        return ref;
+      }));
+    }
+  }
+  body.before(intro,bar);
+  body.after(root,book);
+  root.append(button('↑ Terug naar de tekst',()=>readAt(heads[0])));
+  article.classList.add('wg-ready');
+  if(location.hash.startsWith('#wg-')){
+    const target=document.getElementById(location.hash.slice(1));
+    if(target && article.contains(target)) target.scrollIntoView();
+  }
 })();
