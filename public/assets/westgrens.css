@@ -146,7 +146,7 @@ html:has(.wg dialog[open]) { overflow:hidden; }
 .wg-reader summary,.wg-reader a,.wg > button { cursor:pointer; padding:.75rem .25rem; font:600 .92rem/1.4 var(--sans); text-decoration:none; color:var(--accent); min-height:46px; }
 .wg-reader summary { color:var(--ink); }
 .wg-reader a:hover,.wg-reader summary:hover { text-decoration:underline; }
-.wg-reader > a:last-child { margin-left:auto; }
+.wg-reader > a:last-of-type { margin-left:auto; }
 .wg-reader details > div { position:absolute; top:100%; left:0; width:min(460px,100%); background:var(--card); padding:.6rem 1rem; border:1px solid var(--line); box-shadow:0 12px 26px #473c2526; max-height:72vh; overflow:auto; }
 .wg-reader details a { display:block; border-bottom:1px solid var(--line); }
 .wg-ready .article-body { font:1.18rem/1.72 var(--serif); overflow-wrap:anywhere; }
@@ -200,7 +200,7 @@ html:has(.wg dialog[open]) { overflow:hidden; }
   .wg-abstract { padding:.95rem 0 .25rem; }
   .wg-abstract p,.wg-ready .article-body,.wg-copy { font-size:1.12rem; line-height:1.62; hyphens:auto; hyphenate-limit-chars:10 5 4; text-wrap:pretty; }
   .wg-reader { gap:.25rem; margin-bottom:1.3rem; justify-content:space-between; }
-  .wg-reader > a:last-child { margin-left:0; }
+  .wg-reader > a:last-of-type { margin-left:0; }
   .wg-reader a,.wg-reader summary { font-size:clamp(.82rem,3.55vw,.93rem); padding:.75rem .18rem; }
   .wg-reader details > div { max-height:68dvh; overscroll-behavior:contain; }
   .wg-reader details a { font-size:.94rem; }
