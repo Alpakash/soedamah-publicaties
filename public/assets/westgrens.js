@@ -550,6 +550,10 @@
     link.append(el('span',shortId(id)+' · '+events[id].date),el('strong',events[id].title));
     return link;
   }
+  function matchesYear(date,query) {
+    const range=date.match(/^(\d{4})[–-](\d{4})$/);
+    return range && Number(query)>=Number(range[1]) && Number(query)<=Number(range[2]);
+  }
   function showList() {
     open(view?'Overleg en verdragen':'Regio','Zoek op de kaart');
     const input=el('input','','wg-search');
@@ -565,7 +569,7 @@
       results.replaceChildren();
       for(const site of places[view]){
         const rows=site[5].filter(id=>/^[a-w]$/.test(term)?shortId(id).toLowerCase()===term:
-          [site[0],events[id].date,shortId(id),events[id].title,blurbs[id],...events[id].parts.map(p=>p.textContent)].join(' ').toLowerCase().includes(term));
+          matchesYear(events[id].date,term) || [site[0],events[id].date,shortId(id),events[id].title,blurbs[id],...events[id].parts.map(p=>p.textContent)].join(' ').toLowerCase().includes(term));
         if(rows.length) results.append(el('h3',site[0]),...rows.map(id=>eventLink(id,site)));
       }
       const n=results.querySelectorAll('button').length;
@@ -659,10 +663,8 @@
         const query=search.value.toLowerCase().trim();
         active=list.filter((id,i)=>{
           const item=events[id];
-          const year=Number(query);
-          const range=item.date.match(/^(\d{4})[–-](\d{4})$/);
           const match=group===2 && /^[a-w]$/.test(query) ? labels[id].toLowerCase()===query :
-            (range && year>=Number(range[1]) && year<=Number(range[2])) ||
+            matchesYear(item.date,query) ||
             [item.title,item.date,blurbs[id],placeFor(id)[0],...item.parts.map(p=>p.textContent)].join(' ').toLowerCase().includes(query);
           rows.children[i].hidden=!match;
           return match;
