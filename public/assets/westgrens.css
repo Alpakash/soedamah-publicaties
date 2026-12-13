@@ -178,3 +178,100 @@ html:has(.wg dialog[open]) { overflow:hidden; }
  .wg-reader { display:none; }
  .wg-ref { color:inherit; text-decoration:none; }
 }
+
+/* Mobiel lezen: de kop blijft compact en de bronverwijzingen zijn aanraakbaar. */
+.wg-progress { display:none; }
+@media screen and (max-width:720px) {
+  body:has(.wg-ready) .wrap { padding-inline:clamp(1rem,4.6vw,1.4rem); }
+  body:has(.wg-ready) .header-inner { padding-block:.7rem .25rem; gap:.3rem; }
+  body:has(.wg-ready) .brand-name { font-size:1.32rem; line-height:1.3; }
+  body:has(.wg-ready) .brand-sub { font-size:.72rem; }
+  body:has(.wg-ready) .site-nav { width:100%; gap:0 clamp(.6rem,3vw,1.2rem); }
+  body:has(.wg-ready) .site-nav a { display:inline-flex; align-items:center; min-height:44px; font-size:.9rem; }
+  body:has(.wg-ready) .site-nav .nav-cart { min-width:44px; justify-content:center; }
+  body:has(.wg-ready) .nav-cart-badge { top:0; right:0; }
+  main.wrap:has(.wg-ready) { padding-top:.35rem; }
+  /* De navigatie bevat al een link naar Artikelen en de h1 de volledige titel. */
+  .breadcrumb:has(~ .wg-ready) { display:none; }
+  .admin-edit-bar:has(~ .wg-ready) { float:right; margin:0; }
+  .admin-edit-bar:has(~ .wg-ready) a { display:inline-flex; min-height:44px; align-items:center; }
+  .wg-ready .article-meta { min-height:44px; }
+  .article-detail.wg-ready > h1 { clear:both; font-size:clamp(1.52rem,6.65vw,2rem); margin:.18rem 0 1.15rem; line-height:1.16; overflow-wrap:anywhere; }
+  .wg-abstract { padding:.95rem 0 .25rem; }
+  .wg-abstract p,.wg-ready .article-body,.wg-copy { font-size:1.12rem; line-height:1.62; hyphens:auto; hyphenate-limit-chars:10 5 4; text-wrap:pretty; }
+  .wg-reader { gap:.25rem; margin-bottom:1.3rem; justify-content:space-between; }
+  .wg-reader > a:last-child { margin-left:0; }
+  .wg-reader a,.wg-reader summary { font-size:clamp(.82rem,3.55vw,.93rem); padding:.75rem .18rem; }
+  .wg-reader details > div { max-height:68dvh; overscroll-behavior:contain; }
+  .wg-reader details a { font-size:.94rem; }
+  .wg-progress { appearance:none; display:block; position:absolute; bottom:-2px; left:0; width:100%; height:3px; border:0; background:var(--line); }
+  .wg-progress::-webkit-progress-bar { background:var(--line); }
+  .wg-progress::-webkit-progress-value { background:var(--accent); }
+  .wg-progress::-moz-progress-bar { background:var(--accent); }
+  .wg-ready .article-body h2 { font-size:1.44rem; line-height:1.23; text-wrap:pretty; }
+  .wg-ready .article-body h3 { font-size:1.25rem; }
+  .wg-ready .article-body .wg-letter { margin-top:1.35rem; padding-top:.9rem; }
+  .wg-ready .article-body .wg-note { font-size:1rem; line-height:1.6; }
+  .wg { margin-top:2rem; scroll-margin-top:3.75rem; }
+  .wg-intro { padding:1.15rem 1.1rem 0; }
+  .wg-hero h2 { font-size:clamp(2rem,9.5vw,2.7rem); margin:.55rem 0 .75rem; }
+  .wg-hint { font-size:.9rem; }
+  .wg-map { max-width:295px; }
+  .wg-map button { min-height:46px; }
+  .wg-nav { justify-content:space-between; gap:.15rem; margin-bottom:1.1rem; }
+  .wg-nav button { font-size:clamp(.82rem,3.65vw,.95rem); padding:.85rem .1rem; }
+  .wg-panel h2 { font-size:1.5rem; }
+  .wg-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; margin-bottom:.85rem; }
+  .wg-filters:has(:last-child:nth-child(3)) { grid-template-columns:1.15fr 1fr 1fr; }
+  .wg-filters button { padding:.35rem .15rem; font-size:clamp(.8rem,3.45vw,.94rem); overflow-wrap:anywhere; border-radius:12px; }
+  .wg-rows button { padding:.85rem .5rem; min-height:64px; }
+  .wg-rows button > span { min-width:0; overflow-wrap:anywhere; }
+  .wg-grid section { padding:1.05rem; }
+  .wg-grid h3 { font-size:1.25rem; }
+  .wg-grid p { margin:.6rem 0; }
+  .wg-book { margin:2rem 0; gap:1.2rem; }
+  .wg-book .article-hero { width:100px; }
+  .wg-ready + .author-mini { grid-template-columns:60px minmax(0,1fr); gap:.85rem; padding:1rem; overflow-wrap:anywhere; }
+  .wg button,.wg-reader a,.wg-reader summary,.wg-ref { touch-action:manipulation; }
+}
+@media screen and (max-width:720px), screen and (pointer:coarse), screen and (max-height:500px) and (orientation:landscape) {
+  .wg-ref {
+    display:inline-flex; align-items:center; justify-content:center; min-width:44px;
+    min-height:44px; margin-block:-.5rem; vertical-align:middle; font-size:0;
+    text-decoration:none; border-radius:50%; scroll-margin-top:4.5rem;
+    background:radial-gradient(ellipse 48% 32% at 50% 45%,var(--accent-soft) 96%,transparent);
+  }
+  .wg-ref::before { content:attr(data-number); font:650 .83rem/1 var(--sans); }
+  .wg-ref:focus-visible { outline:2px solid var(--accent); }
+}
+/* Korte voetnoten nemen alleen de benodigde hoogte in. Lange passages scrollen
+   binnen het venster, zodat sluiten en bladeren bereikbaar blijven. */
+@media screen and (max-width:720px), screen and (max-height:500px) and (orientation:landscape) {
+  .wg dialog {
+    position:fixed; inset:auto 0 0; margin:0 auto; width:100%; max-width:720px;
+    border-radius:18px 18px 0 0; max-height:92vh;
+    max-height:calc(96dvh - env(safe-area-inset-top,0px));
+    padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .wg-top,.wg-actions { flex:none; padding:.45rem .8rem; }
+  .wg-top { padding-left:1.1rem; }
+  .wg-top .wg-label { font-size:.75rem; letter-spacing:.075em; }
+  .wg-top button { flex:none; background:var(--paper-deep); border-radius:50%; }
+  .wg-scroll { min-height:0; padding:1rem 1.15rem; }
+  .wg-scroll h2 { font-size:1.48rem; margin-top:.15rem; }
+  .wg-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); align-items:stretch; gap:.25rem; }
+  .wg-actions:empty { display:none; }
+  .wg-actions button,.wg-actions a { font-size:.86rem; justify-content:center; padding:.5rem .3rem; text-align:center; overflow-wrap:anywhere; }
+  .wg-actions:has(:nth-child(3)) { padding-inline:.3rem; grid-template-columns:1fr .95fr 1.12fr; }
+  .wg-copy details { padding:.3rem .6rem; }
+  .wg-copy details details { padding:0; }
+  .wg-copy p { margin:.7em 0; }
+  .wg-copy .wg-options button { padding:.85rem; }
+  .wg-explanation { padding:.75rem; }
+}
+@media screen and (max-height:500px) and (orientation:landscape) {
+  .wg dialog { border-radius:0; max-height:100vh; max-height:100dvh; }
+  .wg-top,.wg-actions { padding-block:.15rem; }
+  .wg-reader details > div { max-height:calc(100dvh - 60px); }
+}
