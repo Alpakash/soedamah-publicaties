@@ -1,0 +1,108 @@
+/* Alleen actief op de leeswijzer van dit artikel. */
+.wg-ready { max-width: 930px; }
+.wg-ready > .article-hero { display:none; }
+.wg-ready > h1 { font-size:clamp(1.35rem,3vw,2rem); text-wrap:balance; }
+.wg-ready .article-body { max-width:700px; margin:auto; }
+.wg-ready .article-body > * { scroll-margin-top: 2rem; }
+.wg-ready .article-body b { color:var(--accent); }
+.wg, .wg-book { --forest:#143e3a; --sand:#ffda99; }
+.wg button, .wg summary, .wg-book a { cursor:pointer; font:600 .94rem/1.35 var(--sans); color:var(--accent); background:transparent; min-height:44px; padding:.7rem; border:0; border-radius:6px; transition:background .16s,color .16s; }
+.wg button:hover, .wg summary:hover { background:var(--accent-soft); }
+.wg button:focus-visible, .wg summary:focus-visible, .wg-book a:focus-visible { outline:3px solid #bc892e; outline-offset:3px; }
+.wg-hero { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; background:radial-gradient(ellipse at 86% 40%,#28564c,var(--forest) 64%); color:var(--card); border-radius:14px; overflow:hidden; }
+.wg-label { color:var(--accent); font:700 .76rem/1.5 var(--sans); text-transform:uppercase; letter-spacing:.12em; }
+.wg-hero .wg-label { color:var(--sand); }
+.wg-intro { padding:clamp(22px,4vw,44px) 0 clamp(22px,4vw,44px) clamp(22px,4vw,44px); }
+.wg-hero h2 { font:400 clamp(2.6rem,5vw,4.35rem)/1.01 var(--serif); color:inherit; margin:.9rem 0 1.1rem; letter-spacing:-.045em; }
+.wg-hero em { color:var(--sand); }
+.wg-intro p { margin:0 0 .8rem; max-width:36ch; font-size:1.05rem; line-height:1.55; }
+.wg-hint { font-size:.9rem; color:#cee3d9; max-width:36ch; }
+.wg-map { position:relative; aspect-ratio:5/4; width:100%; }
+.wg-map svg { width:100%; height:100%; position:absolute; inset:0; mask-image:radial-gradient(ellipse closest-side,#000 70%,transparent 150%); }
+.wg-map text { fill:#fff3d4; font:italic 20px var(--serif); }
+.wg-map .wg-n { font: bold 16px var(--serif); }
+.wg-map button { position:absolute; top:62%; background:var(--sand); color:#11312d; border-radius:30px; padding:.65rem 1rem; box-shadow:0 4px 20px #09272170; }
+.wg-map button:first-of-type { left:7%; }
+.wg-map button:last-of-type { right:7%; background:#bce3d8; }
+.wg-map button:hover { background:white; }
+.wg-map small { position:absolute; bottom:4%; text-align:center; width:100%; color:#dfebe2; font-size:.77rem; }
+.wg-nav { display:flex; gap:clamp(8px,3vw,40px); justify-content:center; border-bottom:1px solid #cfc4b2; margin-bottom:1.8rem; scroll-margin-top:15px; }
+.wg-nav button { border-radius:0; padding:1.2rem .3rem; font-size:1.03rem; color:var(--muted); border-bottom:3px solid transparent; }
+.wg-nav button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
+.wg-panel { max-width:760px; margin:0 auto 2rem; }
+.wg-panel h2, .wg-scroll h2, .wg-book h2 { font:600 clamp(1.6rem,3vw,2.1rem)/1.14 var(--serif); margin:.4rem 0 1rem; text-wrap:balance; }
+.wg-panel h3 { font-size:1.45rem; }
+.wg-filters { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 1.3rem; }
+.wg-filters button { background:var(--card); border:1px solid #cabda8; border-radius:24px; color:var(--ink); padding:.55rem .95rem; }
+.wg-filters [aria-pressed=true], .wg-filters [aria-pressed=true]:hover { color:white; background:var(--forest); border-color:var(--forest); }
+.wg-rows { list-style:none; margin:0; padding:0; position:relative; }
+.wg-rows:before { content:''; position:absolute; top:2rem; bottom:2rem; left:23px; width:1px; background:#b29b6c; }
+.wg-rows button { display:grid; grid-template-columns:32px 142px 1fr 32px; align-items:center; width:100%; gap:16px; text-align:left; padding:1rem .5rem; color:var(--ink); font:600 1.2rem/1.3 var(--serif); }
+.wg-rows button:hover { background:var(--card); }
+.wg-rows li+li { border-top:1px solid var(--line); }
+.wg-year { font:600 1rem/1.4 var(--sans); color:var(--accent); }
+.wg-dot,.wg-arrow { display:grid; place-items:center; position:relative; width:32px; height:32px; color:var(--forest); font:600 .94rem var(--sans); border-radius:50%; }
+.wg-dot { background:var(--card); border:1px solid #b29b6c; }
+.wg-dot:empty { width:14px; height:14px; margin:auto; background:var(--gold-dark); border:3px solid var(--paper); }
+.wg-arrow { font-size:1.22rem; }
+.wg-rows button:hover .wg-arrow { background:var(--forest); color:white; }
+.wg-panel>button,.wg-book a { display:inline-flex; align-items:center; margin-top:1rem; padding:.8rem 1.1rem; background:var(--accent); color:white; text-decoration:none; }
+.wg-panel>button:hover,.wg-book a:hover { background:var(--accent-dark); color:white; }
+.wg-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.wg-grid section { background:var(--card); border-radius:8px; border-top:4px solid var(--forest); padding:1.4rem; display:flex; flex-direction:column; align-items:flex-start; }
+.wg-grid section+section { border-color:var(--gold-dark); }
+.wg-grid h3 { margin:0; }
+.wg-grid p { flex:1; }
+.wg-grid button { margin-left:-.7rem; }
+.wg-book { display:flex; align-items:center; gap:2rem; padding:2rem; margin:3rem auto; border:1px solid var(--line); background:var(--card); border-radius:12px; }
+.wg-book .article-hero { width:145px; margin:0; border-radius:3px; box-shadow:var(--shadow-book); }
+.wg-book p { margin:0; }
+.wg dialog { background:var(--card); color:var(--ink); border:0; border-radius:14px; width:min(660px,94vw); max-width:none; padding:0; max-height:88vh; max-height:88dvh; overflow:hidden; box-shadow:0 20px 70px #11211c4d; }
+.wg dialog[open] { display:flex; flex-direction:column; animation:wg-in .2s ease-out; }
+.wg dialog::backdrop { background:#091e1bd1; }
+html:has(.wg dialog[open]) { overflow:hidden; }
+.wg-top,.wg-actions { display:flex; align-items:center; justify-content:space-between; padding:.6rem 1.3rem; gap:.3rem; }
+.wg-top { border-bottom:1px solid var(--line); }
+.wg-top button { font-size:1.6rem; width:44px; padding:0; color:var(--ink); }
+.wg-scroll { padding:1.3rem 2rem 1.8rem; overflow:auto; overscroll-behavior:contain; }
+.wg-scroll h2:focus { outline:none; }
+.wg-copy { font:1.16rem/1.65 var(--serif); overflow-wrap:anywhere; }
+.wg-copy b,.wg-copy strong { color:var(--accent); }
+.wg-copy details,.wg-lead { background:var(--paper); padding:.5rem 1rem; border-radius:6px; font:1rem/1.6 var(--sans); }
+.wg-actions { flex-wrap:wrap; background:var(--paper); }
+.wg-actions button:last-child { background:var(--forest); color:white; }
+.wg-actions button:last-child:hover { background:#286259; }
+.wg button.wg-back { position:fixed; right:1rem; bottom:1rem; background:var(--forest); color:white; box-shadow:0 4px 18px #11211c30; z-index:2; }
+@keyframes wg-in { from {opacity:0;transform:translateY(12px)} }
+@media(max-width:720px) {
+  .wg-hero,.wg-grid { grid-template-columns:1fr; }
+  .wg-intro { padding:1.4rem 1.4rem 0; }
+  .wg-map { max-width:355px; margin:auto; }
+  .wg-intro p,.wg-hint { max-width:none; }
+  .wg-nav button { font-size:.91rem; padding:1rem .1rem; }
+  .wg-nav { justify-content:space-around; }
+  .wg-rows button { grid-template-columns:32px 1fr 26px; gap:4px 12px; font-size:1.1rem; }
+  .wg-dot,.wg-arrow { grid-row:1/3; }
+  .wg-arrow { grid-column:3; }
+  .wg-year { font-size:.89rem; }
+  .wg-filters button { font-size:.84rem; padding:.5rem .7rem; }
+  .wg-book { flex-direction:column; padding:1.4rem; align-items:start; }
+  .wg-book .article-hero { width:110px; }
+  .wg-top,.wg-actions { padding:.5rem .65rem; }
+  .wg-actions button { padding:.55rem .42rem; font-size:.86rem; }
+  .wg-scroll { padding:1.2rem; }
+  .wg-map button { font-size:.88rem; padding:.55rem .7rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  .wg dialog[open],.wg button { animation:none; transition:none; }
+}
+@media print {
+  .wg,.wg-book { display:none; }
+  .wg-ready .article-body[hidden] { display:block; }
+}
+.wg-widths { margin:1.6rem 0; font:500 .92rem/1.5 var(--sans); }
+.wg-widths figcaption { font-weight:700; }
+.wg-widths div { margin-top:.6rem; }
+.wg-widths div:after { content:''; display:block; height:10px; border-radius:2px; margin-top:.25rem; background:var(--forest); }
+.wg-widths div+div:after { width:50.735%; background:var(--gold-dark); }

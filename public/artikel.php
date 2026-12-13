@@ -43,6 +43,10 @@ include APP_ROOT . '/app/templates/header.php';
          alt="">
   <?php endif; ?>
   <div class="article-body"><?= $article['body_html'] ?></div>
+  <?php if ($article['slug'] === 'de-surinaams-guyanese-grens-historische-achtergronden-en-mogelijke-oplossingen'): ?>
+    <link rel="stylesheet" href="<?= e(asset_url('assets/westgrens.css')) ?>">
+    <script defer src="<?= e(asset_url('assets/westgrens.js')) ?>"></script>
+  <?php endif; ?>
   <?= article_source_html($article) ?>
 </article>
 
