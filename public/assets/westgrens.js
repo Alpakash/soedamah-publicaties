@@ -51,6 +51,17 @@
       'Volgens Suriname is de Guyanese aanwezigheid in strijd met de afspraken van Chaguaramas.',
       'Guyana beschouwt die aanwezigheid als de uitoefening van zijn soevereiniteit binnen de eigen grenzen.',29,29]
   ];
+  // Oorspronkelijke afbeeldingen van het hoofdstuk, ook in de bronvensters.
+  const plates=['Duivelskreek op de historische kaart','Route van Schomburgk naar de Boven-Corantijn','Grenssteen bij het drielandenpunt'];
+  const assetBase=document.currentScript?.src;
+  function plate(i) {
+    const img=el('img','');
+    img.src=assetBase ? new URL('westgrens-2-'+i+'.png',assetBase).href : 'westgrens-2-'+i+'.png';
+    img.width=[420,415,230][i-1];
+    img.height=[388,440,246][i-1];
+    img.alt=plates[i-1];
+    return img;
+  }
   const root = document.createElement('section');
   root.className = 'wg';
   root.setAttribute('aria-label','Interactieve leeswijzer');
@@ -577,7 +588,7 @@
 
   // De tekst is de hoofdingang. De leeswijzer is een afzonderlijke verdieping.
   const intro=el('div','','wg-abstract');
-  intro.innerHTML=`<div class="wg-label">Inleiding bij het fragment</div>
+  intro.innerHTML=`<div class="wg-label">Inleiding</div>
     <p>In 1871 volgen de geologen Charles Barrington Brown en James Sawkins de Corantijn stroomopwaarts. Ten zuiden van de watervallen komen twee rivieren samen. Bij de monding meet Brown voor de New River een breedte van 272 yard, voor de Coeroeni 138 yard. Toch geldt op de kaart die ze bij zich hebben de smallere tak als de hoofdloop.</p>
     <p>Moet een grens de grootste rivierarm volgen? In <em>Suriname compleet?</em> onderzoekt Lachman Soedamah hoe metingen, kaarten, afspraken en het handelen van beide staten in die afweging samenkomen.</p>`;
   const bar=el('nav','','wg-reader');
@@ -621,6 +632,16 @@
     note.classList.add('wg-note');
     note.id='wg-noot-'+(19+i);
   });
+  for(const node of blocks) {
+    const caption=[...node.childNodes].find(n=>n.nodeType===3 && /^Zie afbeelding 2\.[123] /.test(n.textContent));
+    if(!caption || node.querySelector('img')) continue;
+    const i=Number(caption.textContent.match(/2\.(\d)/)[1]);
+    const img=plate(i);
+    img.loading='lazy';
+    const credit=el('em',caption.textContent.replace('Zie afbeelding','Afbeelding'),'wa-caption');
+    caption.replaceWith(img,credit);
+    originalParts.set(node,node.cloneNode(true));
+  }
   // Pas de lopende tekst pas aan nadat alle losse bronpassages zijn opgebouwd.
 
   for(const node of between(heads[0],heads[7])){
@@ -666,6 +687,23 @@
   bookLink.textContent='Volledig proefschrift ↗';
   rail.append(atlasLink,bookLink);
   const reading=el('div','','wa-reading');
+  const title=article.querySelector('h1');
+  const opening=el('header','','wa-opening');
+  const titlePage=el('div','','wa-titlepage');
+  const [name,...subtitle]=title.textContent.split(': ');
+  if(subtitle.length) title.replaceChildren(name,el('span',': '),el('em',subtitle.join(': ')));
+  const front=el('a','','wa-front');
+  front.href='#wg-C';
+  const illustration=body.querySelector('#wg-C img')?.cloneNode() || plate(1);
+  illustration.loading='eager';
+  front.append(illustration,el('span','Afb. 2.1    Duivelskreek   ·   Naar passage C ↓'));
+  title.before(opening);
+  titlePage.append(el('div','Lachman Soedamah','wa-author'),title);
+  const orient=el('a','De grens op de kaart ↓');
+  orient.href='#wg-verdieping';
+  orient.onclick=()=>mode(2);
+  titlePage.append(orient);
+  opening.append(titlePage,front);
   body.before(intro,bar,reading);
   reading.append(rail,body);
   reading.after(root,book);
