@@ -534,6 +534,8 @@
     });
     card(chosen,chosenSite);
   }
+  // Bij toetsenbordbediening horen de leesknoppen altijd bij de vastgelegde keuze.
+  options.addEventListener('focusin',restoreCard);
   function selectPlace(id,site,announce=true){
     if(chosen!==id || chosenSite!==site) fold();
     chosen=id;
@@ -576,7 +578,10 @@
         card(dest,site);
       };
       for(const b of [tag,dot]) {
-        b.onpointerenter=e=>{if(e.pointerType==='mouse' && !sheet.open && passage.hidden && matchMedia('(min-width:901px)').matches) peek();};
+        b.onpointerenter=e=>{
+          if(e.pointerType==='mouse' && !sheet.open && passage.hidden &&
+             !options.contains(document.activeElement) && matchMedia('(min-width:901px)').matches) peek();
+        };
       }
       map.append(dot,tag);
     });
