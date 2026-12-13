@@ -35,7 +35,7 @@
 <text x="173" y="112" font-size="15">Atlantische Oceaan</text>
 <text transform="translate(239 336) rotate(-60)">Corantijn</text>
 <text transform="translate(90 537) rotate(-27)">New River</text>
-<text transform="translate(323 422) rotate(54)">Koeroeni</text>
+<text transform="translate(323 422) rotate(54)">Coeroeni</text>
 </g>
 <g fill="#a5e1eb" text-anchor="middle" font-family="Arial,sans-serif" font-size="16"><text x="555" y="40">N</text><path d="M555 47l-8 35 8-7 8 7Z"/></g>
 <path d="M25 566v7h75v-7" stroke="#bedbec" fill="none" stroke-width="2"/>
