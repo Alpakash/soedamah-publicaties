@@ -106,3 +106,40 @@ html:has(.wg dialog[open]) { overflow:hidden; }
 .wg-widths div { margin-top:.6rem; }
 .wg-widths div:after { content:''; display:block; height:10px; border-radius:2px; margin-top:.25rem; background:var(--forest); }
 .wg-widths div+div:after { width:50.735%; background:var(--gold-dark); }
+.wg .wg-start { background:var(--sand); color:#14332f; padding:.78rem 1.15rem; margin:.4rem 0 .8rem; }
+.wg .wg-start:hover { background:white; }
+.wg .wg-start:focus-visible { outline-color:white; }
+.wg-options { display:grid; gap:.7rem; }
+.wg-options button { text-align:left; padding:1rem; color:var(--forest); border:1px solid #9aafa4; display:flex; align-items:center; gap:1rem; }
+.wg-options button:before { content:""; flex:none; width:15px; height:15px; border-radius:50%; border:1px solid currentColor; }
+.wg-options button:hover { background:#e9f1ea; }
+.wg-options button[aria-pressed=true] { background:var(--forest); color:white; }
+.wg-options button[aria-pressed=true]:before { background:var(--sand); box-shadow:inset 0 0 0 3px var(--forest); }
+.wg-step { accent-color:var(--forest); display:block; height:7px; width:100%; }
+.wg-explanation { margin-top:1.2rem; padding:1.15rem; background:var(--paper); border-radius:8px; }
+.wg-explanation:focus { outline:none; }
+.wg-explanation p { margin:.6em 0; }
+.wg-explanation details { padding:0; }
+.wg-explanation summary { padding-left:0; }
+.wg-copy img { max-width:100%; height:auto; display:block; margin:1em auto; }
+.wg-actions a { display:inline-flex; min-height:44px; align-items:center; padding:.65rem .85rem; background:var(--forest); color:white; border-radius:6px; font:600 .94rem var(--sans); text-decoration:none; }
+.wg-actions a:hover { background:#286259; }
+.wg .wg-search { width:100%; padding:.8rem 1rem; border:1px solid #ab9d86; border-radius:8px; color:var(--ink); background:var(--card); font:1rem var(--sans); }
+.wg-status { font-size:.9rem; color:var(--muted); margin-top:.5rem; }
+.wg-seen .wg-arrow { background:#dce9df; }
+.wg-pulse { transform-origin:197px 147px; }
+@media(prefers-reduced-motion:no-preference) {
+  .wg-pulse { animation:wg-ring 2.2s ease-out 2; }
+  .wg-explanation, .wg-grid, .wg-rows { animation:wg-in .22s ease-out; }
+  .wg-map path { transition:stroke-width .22s; }
+  .wg-map:has([data-branch="0"]:is(:hover,:focus-visible)) path[stroke="#ffce80"],
+  .wg-map:has([data-branch="1"]:is(:hover,:focus-visible)) path[stroke-width="5"] { stroke-width:10; }
+}
+@keyframes wg-ring { from { transform:scale(.9); opacity:.95; } to { transform:scale(2.6); opacity:0; } }
+@media(max-width:720px) {
+  .wg-map { max-width:320px; }
+  .wg-intro p { font-size:1rem; }
+  .wg-hint { font-size:.84rem; }
+  .wg-actions a { font-size:.86rem; }
+  .wg-explanation { padding:.85rem; }
+}
