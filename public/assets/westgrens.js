@@ -59,7 +59,8 @@
         <div class="wg-label">Suriname compleet? &nbsp; / &nbsp; Hoofdstuk 2</div>
         <h2>Waar begint<br>de <em>Corantijn?</em></h2>
         <p>Volg de rivier stroomopwaarts en je komt bij een splitsing. Welke tak moet je volgen om de grens te bepalen?</p>
-        <div class="wg-hint">Kies een riviertak om de argumenten te ontdekken.</div>
+        <button class="wg-start">Weeg zelf het bewijs →</button>
+        <div class="wg-hint">Of kies een riviertak voor het standpunt van elk land.</div>
       </div>
       <div class="wg-map">
         <svg viewBox="0 0 400 320" aria-hidden="true">
@@ -74,6 +75,7 @@
             <path d="M197 147 Q179 133 156 163 T111 189 Q87 192 92 213 T55 259 T9 312" stroke="#ffce80" stroke-width="6"/>
             <path d="M197 147 C219 172 214 140 242 169 S289 172 280 201 S318 224 305 244 T359 317" stroke="#bce3d8" stroke-width="5"/>
           </g>
+          <circle class="wg-pulse" cx="197" cy="147" r="13" fill="none" stroke="#fff4d9"/>
           <circle cx="197" cy="147" r="13" fill="#204340" stroke="#fff4d9" stroke-width="2"/><circle cx="197" cy="147" r="5" fill="#fff4d9"/>
           <text x="238" y="71">Corantijn</text>
           <text x="41" y="49" text-anchor="middle" class="wg-n">N</text>
@@ -126,10 +128,10 @@
     const r = modal.getBoundingClientRect();
     if (e.target===modal && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) modal.close();
   };
-  function source(parts) {
+  function source(parts, target=copy) {
     const numbers = new Set();
     for (const part of parts) {
-      copy.append(part.cloneNode(true));
+      target.append(part.cloneNode(true));
       for (const n of part.textContent.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹]{2}/g) || []) {
         numbers.add(Number([...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')));
       }
@@ -138,7 +140,7 @@
     if (refs.length) {
       const d = el('details','');
       d.append(el('summary', 'Voetnoten ('+refs.length+')'), ...refs.map(n=>n.cloneNode(true)));
-      copy.append(d);
+      target.append(d);
     }
   }
   function readAt(node) {
@@ -156,16 +158,90 @@
     P: 'Beide landen spreken af hun legers terug te trekken. Soedamah laat zien waarom de precieze betekenis van één woord, “demilitariseren”, ertoe doet.',
     W: 'De uitspraak van 2007 trekt een lijn op zee. De vraag welke riviertak in het binnenland de grens bepaalt, blijft een afzonderlijk geschil.'
   };
+  // De afwegingen zijn redactionele leesvragen. De bewijsstukken zelf komen
+  // uit de ongewijzigde passages, met hun eigen voetnoten.
+  const questions = [
+    {
+      title:'Hoeveel zegt een kaart uit 1720?',
+      prompt:'Sanders tekent de Boven-Corantijn breder dan de andere tak. De kaart verdwijnt daarna lange tijd in een archief. Wat kun je er volgens jou uit afleiden?',
+      choices:['Hoe Sanders de rivier zag','Waar beide landen de grens legden'],
+      replies:['De lijn op de kaart vertelt inderdaad iets over de waarneming van Sanders.','Om instemming van beide landen aan te tonen heb je meer nodig dan de kaart van één reiziger.'],
+      lesson:'Sanders zag de Boven-Corantijn als de voortzetting van de rivier. Wat gebeurt er als je de twee takken ook echt meet?',
+      letter:'B'
+    },
+    {
+      title:'Is de breedste tak doorslaggevend?',
+      prompt:'Bijna anderhalve eeuw later meet Brown de twee mondingen. Aan welk bewijs zou jij het meeste gewicht geven?',
+      choices:['De afmetingen van de rivier','Het gebruik van eerdere kaarten'],
+      replies:['De metingen ondersteunen de Surinaamse redenering. De New River was bij de monding bijna twee keer zo breed.','Guyana wijst onder meer op het Nederlandse gebruik van de kaart van Schomburgk. Latere metingen roepen vragen op over de gekozen tak.'],
+      lesson:'Soedamah onderzoekt ook hoe staten zich in de loop der tijd gedroegen. De omvang van de rivier is één deel van dat onderzoek.',
+      letter:'E'
+    },
+    {
+      title:'Wat besliste het tribunaal in 2007?',
+      prompt:'De partijen laten een tribunaal naar hun geschil kijken. Hoe ver reikt de uitspraak die Soedamah hier bespreekt?',
+      choices:['Tot de grens op zee','Ook tot de bron van de rivier'],
+      replies:['De uitspraak verdeelde het zeegebied tot 200 zeemijlen uit de kust.','De uitspraak ging over de grens op zee. Ze wees geen van de twee riviertakken aan als bron.'],
+      lesson:'Voor de grens in het binnenland kijkt Soedamah naar een ander geschil, tussen Argentinië en Chili. Welke aanwijzingen zou een rechter daaruit kunnen halen?',
+      letter:'W'
+    }
+  ];
+  function widths() {
+    const chart=el('figure','','wg-widths');
+    chart.innerHTML='<figcaption>Breedte bij de monding volgens Brown</figcaption><div>New River · 272 yard</div><div>Coeroeni · 138 yard</div>';
+    return chart;
+  }
+  function solution() {
+    open('Paragraaf 1.3.3','Mogelijke oplossing?');
+    source(between(heads[6],heads[7]).slice(1));
+    const link=book.querySelector('a').cloneNode(true);
+    link.textContent='Naar het proefschrift →';
+    actions.append(button('Vergelijk beide landen',()=>jump(1)),link);
+  }
+  function weigh(i) {
+    const item=questions[i];
+    open('Weeg het bewijs   /   '+(i+1)+' van '+questions.length,item.title);
+    const step=el('progress','','wg-step');
+    step.max=questions.length;
+    step.value=i+1;
+    step.setAttribute('aria-label','Vraag');
+    copy.append(step,el('p',item.prompt));
+    if(item.letter==='E') copy.append(widths());
+    const choices=el('div','','wg-options');
+    item.choices.forEach((text,index)=>{
+      const option=button(text,()=>{
+        choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===option)));
+        const explanation=el('section','','wg-explanation');
+        explanation.tabIndex=-1;
+        explanation.append(el('div','Bij je keuze','wg-label'),el('p',item.replies[index]),el('p',item.lesson));
+        const original=el('details','');
+        original.append(el('summary','Lees de bronpassage · '+item.letter));
+        explanation.append(original);
+        choices.nextElementSibling?.remove();
+        copy.append(explanation);
+        source(events[labels.indexOf(item.letter)].parts, original);
+        const next=i+1<questions.length;
+        actions.replaceChildren(button('Terug naar de vraag',()=>weigh(i)),
+          button(next?'Volgende vraag →':'Lees de analyse →',next?()=>weigh(i+1):solution));
+        explanation.focus({preventScroll:true});
+        explanation.scrollIntoView({block:'nearest'});
+      });
+      choices.append(option);
+    });
+    copy.append(choices);
+    if(i>0) actions.append(button('← Vorige vraag',()=>weigh(i-1)));
+  }
+  q('.wg-start').onclick=()=>weigh(0);
+  const visited=new Set();
   function showEvent(id, list) {
     const item = events[id], index = list.indexOf(id);
+    visited.add(id);
+    const row=panel.querySelector('[data-event="'+id+'"]');
+    if(row) markRead(row);
     open(item.date + (id>=14 ? '  ·  '+labels[id] : '')+'   /   '+(index+1)+' van '+list.length,item.title);
     if (context[labels[id]]) {
       copy.append(el('p',context[labels[id]],'wg-lead'));
-      if (labels[id]==='E') {
-        const chart=el('figure','','wg-widths');
-        chart.innerHTML='<figcaption>Breedte bij de monding volgens Brown</figcaption><div>New River · 272 yard</div><div>Coeroeni · 138 yard</div>';
-        copy.append(chart);
-      }
+      if (labels[id]==='E') copy.append(widths());
       copy.append(el('div','Uit het proefschrift','wg-label'));
     }
     source(item.parts);
@@ -197,17 +273,45 @@
     });
     panel.append(bar);
   }
+  function markRead(row) {
+    row.classList.add('wg-seen');
+    row.querySelector('.wg-arrow').textContent='✓';
+    row.setAttribute('aria-description','Al bekeken');
+  }
   function timeline() {
     panel.append(el('h2','Hoe werd een rivier een grens?'));
     choices(groups.map(x=>x[0]),group,i=>{group=i;mode(0,true);});
     const rows = el('ol','','wg-rows');
     const list = groups[group][1];
+    let active=list;
+    if(group) {
+      const search=el('input','','wg-search');
+      search.type='search';
+      search.placeholder=group===2?'Zoek op letter, naam of jaar…':'Zoek op naam of jaar…';
+      search.setAttribute('aria-label',search.placeholder);
+      const status=el('div','','wg-status');
+      status.setAttribute('role','status');
+      search.oninput=()=>{
+        const query=search.value.toLowerCase().trim();
+        active=list.filter((id,i)=>{
+          const item=events[id];
+          const match=group===2 && /^[a-w]$/.test(query) ? labels[id].toLowerCase()===query :
+            [item.title,item.date,...item.parts.map(p=>p.textContent)].join(' ').toLowerCase().includes(query);
+          rows.children[i].hidden=!match;
+          return match;
+        });
+        status.textContent=query?(active.length ? active.length+' van '+list.length+' momenten' : 'Geen resultaten. Probeer een andere zoekterm.'):'';
+      };
+      panel.append(search,status);
+    }
     list.forEach(id=>{
-      const item=events[id], li=el('li',''), b=button('',()=>showEvent(id,list));
+      const item=events[id], li=el('li',''), b=button('',()=>showEvent(id,active));
+      b.dataset.event=id;
       const mark=el('span',id>=14?labels[id]:'','wg-dot');
       const arrow=el('span','↗','wg-arrow');
       arrow.setAttribute('aria-hidden','true');
       b.append(mark,el('span',item.date,'wg-year'),el('span',item.title),arrow);
+      if(visited.has(id)) markRead(b);
       li.append(b);
       rows.append(li);
     });
@@ -225,11 +329,7 @@
         button('Naar '+events[issue[i+3]].date+' ↗',()=>showEvent(issue[i+3],groups[2][1])));
       grid.append(card);
     });
-    panel.append(grid,button('Welke oplossing ziet Soedamah? ↗',()=>{
-      open('Paragraaf 1.3.3','Mogelijke oplossing?');
-      source(between(heads[6],heads[7]).slice(1));
-      actions.append(button('Naar het proefschrift →',()=>{modal.close();book.querySelector('a').focus();}));
-    }));
+    panel.append(grid,button('Welke oplossing ziet Soedamah? ↗',solution));
   }
   function mode(n,refocus=false) {
     nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
