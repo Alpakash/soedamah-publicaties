@@ -112,9 +112,13 @@
   diagram.remove();
   const book = document.createElement('aside');
   book.className = 'wg-book';
-  book.innerHTML = '<div><div class="wg-label">Het proefschrift van Lachman Soedamah</div><h2>Suriname compleet?</h2><p>Welke rol kan het volkenrecht spelen bij het oplossen van Surinames grensgeschillen? Lees het onderzoek achter dit fragment.</p><a href="https://publicaties.soedamah.nl/boek/suriname-compleet">Bekijk het volledige proefschrift →</a></div>';
+  book.innerHTML = '<div><div class="wg-label">Het proefschrift van Lachman Soedamah</div><h2>Suriname compleet?</h2><p>Hoe weeg je een meting uit 1871 tegen een grenssteen uit 1936? In zijn proefschrift onderzoekt Lachman Soedamah welke rol het volkenrecht kan spelen bij het oplossen van Surinames grensgeschillen.</p><a href="https://publicaties.soedamah.nl/boek/suriname-compleet">Bekijk het volledige proefschrift →</a></div>';
   const cover = article.querySelector('.article-hero');
-  if (cover) book.prepend(cover.cloneNode());
+  if (cover) {
+    const jacket=cover.cloneNode();
+    jacket.removeAttribute('id');
+    book.prepend(jacket);
+  }
   function el(tag, text, cls) {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -296,11 +300,11 @@
     'Sanders tekent de Boven-Corantijn als de brede voortzetting van de rivier. Zijn kaart raakt zoek.',
     'Twee gouverneurs leggen afspraken over de westoever vast. Wat betekenden die voor de hele rivier?',
     'Schomburgk tekent een zijtak die hij niet nader onderzoekt. Op latere kaarten geldt de Coeroeni als grens.',
-    'De New River is bijna twee keer zo breed als de Coeroeni. Toch geldt op de kaart die Brown bij zich heeft de smallere rivier als hoofdloop.',
+    'Brown beschouwt de New River als de hoofdbron van de Corantijn. De Britten blijven uitgaan van de kaart van Schomburgk.',
     'Een uitspraak over de grens met Venezuela verwijst ook naar de oorsprong van de Koetari.',
     'Suriname beroept zich op een uitgifte van twee hectare in erfpacht aan de rechteroever. Het perceel is hier niet exact gelokaliseerd.',
     'Een voorstel over de westoever raakt ook de richting van de zeegrens. Het ontwerp blijft ongetekend.',
-    'Drie grenscommissies plaatsen in 1936 een steen bij de bron van de Koetari. Hoe zwaar weegt die handeling?',
+    'In 1936 plaatsen drie grenscommissies samen een drielandensteen. Het ontwerpverdrag blijft ongetekend.',
     'In de onderhandelingen komen het zuidelijke gebied, de rivier en de verdeling op zee samen.',
     'In Londen praten de delegaties over de grens tussen Suriname en Brits-Guyana. Een regeling blijft uit.',
     'De Surinaamse regering geeft de New River de officiële naam Boven-Corantijn.',
@@ -349,7 +353,7 @@
   const shortId = id => id<14 ? String(id+1).padStart(2,'0') : labels[id];
   const placeFor = (id,view=0) => places[view].find(place=>place[5].includes(id));
   // Een marker heeft één instappassage. De andere gebeurtenissen zijn ook
-  // rechtstreeks bereikbaar in de lijst en bij de gekozen passage.
+  // bereikbaar via de zoekfunctie en de tijdlijn.
   const primary=[[0,36,14,16,13,15,18,28,22],[24,36,7,9,9,31,29,31,31]];
   let view=0;
   const atlas=el('section','','wa-atlas');
@@ -366,39 +370,19 @@
   const message=el('span','','wa-announcement');
   message.setAttribute('role','status');
   message.setAttribute('aria-atomic','true');
-  const passage=el('div','','wa-passage');
-  passage.id='wg-kaarttekst';
-  passage.hidden=true;
-  const more=button('Lees verder',()=>{
-    if(!passage.hidden){fold();return;}
-    const sourceText=el('div','','wa-excerpt');
-    source(events[chosen].parts,sourceText);
-    const again=button('Tekst inklappen',()=>{
-      fold();
-      more.focus({preventScroll:true});
-      more.scrollIntoView({block:'center',behavior:'instant'});
-    });
-    passage.replaceChildren(sourceText,again);
-    passage.hidden=false;
-    more.textContent='Tekst inklappen';
-    more.setAttribute('aria-expanded','true');
-    // Maak alleen de eerste regels zichtbaar als ze buiten beeld vallen.
-    const below=passage.getBoundingClientRect().top+Math.min(170,innerHeight/2)-innerHeight;
-    if(below>0) window.scrollBy({top:below,behavior:'instant'});
-  });
-  more.setAttribute('aria-controls',passage.id);
-  more.setAttribute('aria-expanded','false');
-  const jumpText=button('Bekijk in hoofdstuk',()=>goToText(chosen,chosenSite));
-  const options=el('div','','wa-options');
-  options.append(more,jumpText);
-  preview.append(summary,options,passage,message);
+  const heading=el('h2','');
+  const jumpText=el('a','');
+  const locationLine=el('span','');
+  const blurb=el('p','');
+  heading.append(jumpText);
+  summary.append(locationLine,heading,blurb);
+  preview.append(summary,message);
   let chosen=18,chosenSite=placeFor(18);
-  function fold(){
-    passage.hidden=true;
-    passage.replaceChildren();
-    more.textContent='Lees verder';
-    more.setAttribute('aria-expanded','false');
-  }
+  jumpText.onclick=e=>{
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    goToText(chosen,chosenSite);
+  };
   const station=el('div','','wa-station');
   station.tabIndex=-1;
   const lines=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -416,7 +400,11 @@
   atlas.append(canvas);
   function card(id,site) {
     const item=events[id];
-    summary.replaceChildren(el('span',site[0]+'  ·  '+item.date),el('h2',item.title),el('p',blurbs[id]));
+    locationLine.textContent=site[0]+' · '+item.date;
+    jumpText.textContent=item.title;
+    jumpText.href='#'+starts[id].id;
+    jumpText.setAttribute('aria-label',item.title+' — naar passage '+shortId(id)+' in het hoofdstuk');
+    blurb.textContent=blurbs[id];
   }
   function restoreCard(){
     const active=places[view].indexOf(chosenSite);
@@ -428,10 +416,9 @@
     });
     card(chosen,chosenSite);
   }
-  // Bij toetsenbordbediening horen de leesknoppen altijd bij de vastgelegde keuze.
-  options.addEventListener('focusin',restoreCard);
+  // Houd de tekstlink bij toetsenbordbediening gekoppeld aan de gekozen plek.
+  jumpText.addEventListener('focus',restoreCard);
   function selectPlace(id,site,announce=true){
-    if(chosen!==id || chosenSite!==site) fold();
     chosen=id;
     chosenSite=site;
     restoreCard();
@@ -443,7 +430,7 @@
     map.replaceChildren(lines);
     lines.replaceChildren();
     [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)));
-    hint.textContent=view?'Europa en de Caraïben op twee schalen':'Arcering geeft het betwiste gebied aan';
+    hint.textContent=view?'Europa en de Caraïben op twee schalen':'Gearceerd is het gebied dat beide landen opeisen.';
     places[view].forEach((site,i)=>{
       const [name,x,y,lx,ly]=site;
       const active=site===place;
@@ -471,8 +458,7 @@
       };
       for(const b of [tag,dot]) {
         b.onpointerenter=e=>{
-          if(e.pointerType==='mouse' && passage.hidden &&
-             !options.contains(document.activeElement) && matchMedia('(min-width:901px)').matches) peek();
+          if(e.pointerType==='mouse' && document.activeElement!==jumpText && matchMedia('(min-width:901px)').matches) peek();
         };
       }
       map.append(dot,tag);
@@ -499,10 +485,9 @@
   }
   function eventLink(id,site) {
     const link=button('',()=>{
-      if(!modal.open){goToText(id,site);return;}
       modal.close();
       draw(view,id,site);
-      more.focus({preventScroll:true});
+      jumpText.focus({preventScroll:true});
       summary.scrollIntoView({block:'nearest',behavior:'instant'});
     });
     link.append(el('span',shortId(id)+' · '+events[id].date),el('strong',events[id].title));
@@ -545,14 +530,7 @@
       history.replaceState({atlas:true},'','#wg-kaart');
       toMap();
     });
-    station.replaceChildren(back,el('div',site[0]+'   /   '+shortId(id)+' · '+events[id].date,'wg-label'),el('h3',events[id].title));
-    const links=el('details','');
-    links.append(el('summary','Meer over '+site[0]),...site[5].filter(n=>n!==id).map(n=>eventLink(n,site)));
-    const other=placeFor(id,1-layer);
-    if(other) links.append(button('Op de kaart · '+other[0]+' →',()=>locate(id,1-layer)));
-    const trail=trails.find(t=>t[1].includes(id));
-    if(trail) links.append(button('Tijdlijn · '+trail[0]+' →',()=>{group=groups.findIndex(g=>g[0]===trail[0]);jump(0);}));
-    if(links.childElementCount>1) station.append(links);
+    station.replaceChildren(back,el('h3',events[id].title));
     target.before(station);
     if(write){
       const state={westgrens:id,layer,site:places[layer].indexOf(site)};
@@ -567,9 +545,8 @@
     if(state?.atlas) requestAnimationFrame(()=>toMap());
     else if(Number.isInteger(state?.westgrens)) requestAnimationFrame(()=>goToText(state.westgrens,places[state.layer][state.site],false));
   });
-  draw(0,18);
 
-  details.innerHTML='<summary>Hoe lees je de kaart?</summary><p>Kies een plaats voor een korte uitleg. Met ‘Lees verder’ lees je de originele passage bij de kaart. Met ‘Bekijk in hoofdstuk’ ga je naar die plek in de tekst. Met ‘Zoeken’ vind je passages op plaats, jaar of letter.</p><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
+  details.innerHTML='<summary>Bronnen</summary><p>01–14 verwijzen in volgorde naar de historische achtergrond, A–W naar de passages over het geschil. De regiokaart groepeert gebeurtenissen naar het gebied waarover ze gaan. De stippen zijn oriëntatiepunten, geen exacte locaties van incidenten. De arcering geeft het betwiste gebied bij benadering weer en doet geen uitspraak over soevereiniteit.</p><p>De tweede kaart toont een selectie van plaatsen uit het hoofdstuk op twee verschillende schalen. Bij gebeurtenissen die meerdere plaatsen betreffen kan dezelfde passage vaker voorkomen. De kaartnamen dienen voor de oriëntatie van nu.</p><p>Geografie vereenvoudigd naar <a href="https://www.naturalearthdata.com/">Natural Earth</a> (1:10 miljoen). Gebeurtenissen en toelichtingen naar L. Soedamah, <em>Suriname compleet?</em>, hoofdstuk 2, p. 21–34.</p>';
   const groups = [
     ['6 kernmomenten',[15,16,18,22,29,36]],
     ['Achtergrond',events.slice(0,14).map((_,i)=>i)],
@@ -684,11 +661,18 @@
   nav.forEach((b,i)=>b.onclick=i===2?()=>toMap():()=>mode(i));
   mode(0);
 
-  // De atlas opent het hoofdstuk. De tijdlijn en leesvragen volgen op de tekst.
-  const intro=el('div','','wg-abstract');
-  intro.innerHTML=`<div class="wg-label">Inleiding</div>
-    <p>In 1871 volgen de geologen Charles Barrington Brown en James Sawkins de Corantijn stroomopwaarts. Ten zuiden van de watervallen komen twee rivieren samen. Bij de monding meet Brown voor de New River een breedte van 272 yard, voor de Coeroeni 138 yard. Toch geldt op de kaart die ze bij zich hebben de smallere tak als de hoofdloop.</p>
-    <p>Moet een grens de grootste rivierarm volgen? In <em>Suriname compleet?</em> onderzoekt Lachman Soedamah hoe metingen, kaarten, afspraken en het handelen van beide staten in die afweging samenkomen.</p>`;
+  // De redactionele opening blijft buiten de tekst van het proefschrift.
+  const intro=el('div','','wa-lead');
+  intro.id='wg-inleiding';
+  intro.tabIndex=-1;
+  intro.innerHTML=`<p>In 1871 varen de geologen Charles Barrington Brown en James Sawkins de Corantijn op. Waar twee rivieren samenkomen, meet Brown hoe breed ze zijn.</p>
+    <figure class="wa-measures">
+      <figcaption>Breedte bij de monding</figcaption>
+      <div>New River <strong>272 yard</strong></div>
+      <div>Coeroeni <strong>138 yard</strong></div>
+    </figure>
+    <p>Op hun kaart geldt de smallere Coeroeni als hoofdloop. De New River is bijna twee keer zo breed.</p>
+    <p class="wa-question">Welke rivier moet de grens volgen?</p>`;
   const bar=el('nav','','wg-reader');
   bar.setAttribute('aria-label','Inhoud van dit artikel');
   const menu=el('details','');
@@ -709,12 +693,12 @@
   const mapLink=el('a','Kaart');
   mapLink.href='#wg-kaart';
   mapLink.onclick=e=>{e.preventDefault();menu.open=false;toMap();};
-  const top=anchor(article.querySelector('h1'),'titel','↑ Begin');
+  article.querySelector('h1').id='wg-titel';
   const progress=el('progress','','wg-progress');
   progress.max=100;
   progress.value=0;
   progress.setAttribute('aria-label','Leesvoortgang van de tekst');
-  bar.append(menu,mapLink,explore,top,progress);
+  bar.append(menu,mapLink,explore,progress);
   menu.addEventListener('toggle',()=>{
     if(menu.open && bar.getBoundingClientRect().top>window.innerHeight*.25) {
       bar.scrollIntoView({block:'start',behavior:'instant'});
@@ -742,6 +726,18 @@
     const credit=el('em',caption.textContent.replace('Zie afbeelding','Afbeelding'),'wa-caption');
     caption.replaceWith(img,credit);
     originalParts.set(node,node.cloneNode(true));
+  }
+  // Behoud de foto op haar oorspronkelijke plaats, met het bijschrift als één geheel.
+  for(const node of events[22].parts) {
+    const photo=node.querySelector('img');
+    const caption=node.querySelector('em');
+    if(!photo || !caption || !caption.textContent.startsWith('Afbeelding 2.3')) continue;
+    const figure=el('figure','','wa-stone');
+    figure.append(photo,el('figcaption',caption.textContent));
+    caption.remove();
+    node.after(figure);
+    if(!node.textContent.trim()) node.remove();
+    break;
   }
   // Pas de lopende tekst pas aan nadat alle losse bronpassages zijn opgebouwd.
 
@@ -771,6 +767,8 @@
       }));
     }
   }
+  // De link in de kaart verwijst naar de oorspronkelijke, inmiddels genummerde passage.
+  draw(0,18);
   const rail=el('nav','','wa-rail');
   rail.setAttribute('aria-label','Op deze pagina');
   rail.append(el('div','Hoofdstuk 2','wg-label'));
@@ -785,7 +783,8 @@
   atlasLink.href=explore.href;
 
   const bookLink=book.querySelector('a').cloneNode();
-  bookLink.textContent='Volledig proefschrift ↗';
+  bookLink.textContent='Volledig proefschrift';
+  contents.append(bookLink.cloneNode(true));
   const sideMap=mapLink.cloneNode(true);
   sideMap.onclick=mapLink.onclick;
   rail.append(sideMap,atlasLink,bookLink);
@@ -796,20 +795,17 @@
   const [name,...subtitle]=title.textContent.split(': ');
   if(subtitle.length) title.replaceChildren(name,el('span',': '),el('em',subtitle.join(': ')));
   title.before(opening);
-  const ctas=el('div','','wa-ctas');
-  const readLink=el('a','Begin met lezen ↓');
-  readLink.href='#wg-inleiding';
-  intro.id='wg-inleiding';
-  intro.tabIndex=-1;
-  ctas.append(readLink);
-  const prompt=el('p','Kies een plek voor een korte uitleg.','wa-prompt');
-  titlePage.append(el('div','Lachman Soedamah   /   Hoofdstuk 2','wa-author'),title,ctas,prompt);
-  const tools=el('div','','wa-tools');
-  tools.append(controls,hint);
-  opening.append(titlePage,atlas,preview,tools);
-  opening.after(details);
+  const byline=el('div','','wa-author');
+  byline.append(el('span','Lachman Soedamah · Hoofdstuk 2'));
   const date=article.querySelector('.article-meta');
-  if(date) details.after(date);
+  if(date) byline.append(date);
+  titlePage.append(byline,title,intro);
+  const geography=el('div','','wa-geography');
+  const tools=el('div','','wa-tools');
+  tools.append(controls,details);
+  atlas.append(hint);
+  geography.append(atlas,preview,tools);
+  opening.append(titlePage,geography);
   const header=document.querySelector('.site-header .header-inner');
   const siteNav=header?.querySelector('.site-nav');
   if(siteNav) {
@@ -826,10 +822,11 @@
     });
     siteNav.before(toggle);
   }
-  body.before(intro,bar,reading);
+  body.before(bar,reading);
   reading.append(rail,body);
-  reading.after(root,book);
-  root.append(button('↑ Terug naar de tekst',()=>readAt(heads[0])));
+  // De uitnodiging sluit aan op de conclusie, vóór het notenapparaat.
+  heads[7].before(book);
+  reading.after(root);
   article.classList.add('wg-ready');
   // De voortgang geldt alleen voor de publicatie, tot aan de verdieping.
   const desktop=matchMedia('(min-width: 1180px)');
