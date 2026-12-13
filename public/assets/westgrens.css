@@ -341,6 +341,7 @@ body:has(.wg-ready) .site-nav a:hover { color:#73f5df; border-color:currentColor
 .wa-author,.wg-label { font:800 .78rem/1.5 var(--sans); text-transform:uppercase; letter-spacing:.105em; }
 .wa-author { color:var(--mint); display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; margin-bottom:1.1rem; }
 .wa-author .article-meta { margin:0; color:#c1d4e4; font:500 .85rem/1.45 var(--sans); letter-spacing:0; text-transform:none; min-height:0; }
+.wa-author .article-date { color:inherit; }
 .wa-author .article-date svg { display:none; }
 .wa-opening h1 { font:normal clamp(2.7rem,4.9vw,4.2rem)/1.03 var(--serif); margin:0; letter-spacing:-.043em; color:white; overflow-wrap:anywhere; text-wrap:balance; }
 .wa-opening h1 span { position:absolute; clip-path:inset(100%); }
