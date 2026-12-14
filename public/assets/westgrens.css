@@ -706,3 +706,17 @@ html:has(.wa-viewer[open]) { overflow:hidden; }
 
 .wa-inset span,.wa-mini span { position:absolute; inset:0; pointer-events:none; }
 .wa-inset,.wa-mini { overflow:hidden; }
+
+.wa-motion { display:none; }
+@media screen and (prefers-reduced-motion:reduce) {
+  .wa-motion {
+    display:flex; align-items:center; gap:.55rem; min-height:44px;
+    margin-top:.4rem; font:600 .94rem/1.4 var(--sans); color:var(--accent); cursor:pointer;
+  }
+  .wa-motion input[type=checkbox] {
+    appearance:auto; width:1.15rem; height:1.15rem; margin:0; accent-color:var(--accent);
+  }
+  .wa-animate-marker :is(.wa-inset,.wa-mini) span {
+    transition:transform .75s cubic-bezier(.33,0,.16,1);
+  }
+}

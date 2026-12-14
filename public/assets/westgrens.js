@@ -940,6 +940,29 @@
   areaMap.append(point);
   areaMap.setAttribute('aria-hidden','true');
   locator.append(areaMap,areaLabel,el('span','De stip geeft het gebied bij benadering aan.'));
+  // Alleen voor deze twee leeskaarten kan de lezer de systeemvoorkeur overschrijven.
+  const motionKey='westgrens.animateMarker';
+  const switches=[];
+  function setMarkerMotion(enabled){
+    article.classList.toggle('wa-animate-marker',enabled);
+    switches.forEach(input=>{ input.checked=enabled; });
+  }
+  for(const container of [locator,contents]){
+    const label=el('label','','wa-motion');
+    const input=el('input','');
+    input.type='checkbox';
+    input.addEventListener('change',()=>{
+      setMarkerMotion(input.checked);
+      try {
+        if(input.checked) localStorage.setItem(motionKey,'1');
+        else localStorage.removeItem(motionKey);
+      } catch { /* De keuze blijft op deze pagina werken zonder opslag. */ }
+    });
+    label.append(input,'Kaartstip animeren');
+    switches.push(input);
+    container.append(label);
+  }
+  try { setMarkerMotion(localStorage.getItem(motionKey)==='1'); } catch { /* Optioneel. */ }
   locator.hidden=true;
   reading.append(rail,locator,body);
   // De uitnodiging sluit aan op de conclusie, vóór het notenapparaat.
