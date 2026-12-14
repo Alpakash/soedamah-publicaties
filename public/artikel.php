@@ -57,14 +57,16 @@ include APP_ROOT . '/app/templates/header.php';
     <script defer src="<?= e(asset_url('assets/lezen.js')) ?>"></script>
   <?php endif; ?>
   <?= article_source_html($article) ?>
-  <?php if ($article['slug'] === 'tigri-van-parlementaire-vragen-naar-een-nationale-grensstrategie' && ($fragment = published_westgrens_url())): ?>
-    <aside class="related">
-      <span class="rubric">Historische achtergrond</span>
-      <a href="<?= e($fragment) ?>#wg-O">Wat gebeurde er in 1969 in het Tigri-gebied?</a>
-      <a href="<?= e($fragment) ?>#wg-kaart">Bekijk het grensgebied op de kaart</a>
-    </aside>
-  <?php endif; ?>
 </article>
+<?php if ($companion = article_companion($article['slug'])): ?>
+  <aside class="companion" aria-label="Verwant artikel">
+    <a href="<?= e($companion['url']) ?>">
+      <span class="rubric">Uit het archief</span>
+      <span class="question"><?= e($companion['question']) ?></span>
+      <span class="reference"><?= e($companion['title']) ?><span aria-hidden="true">&nbsp;→</span></span>
+    </a>
+  </aside>
+<?php endif; ?>
 
 <aside class="author-mini">
   <img src="<?= e(url('assets/LSoedamah.jpeg')) ?>" alt="Portret van Lachman Soedamah">

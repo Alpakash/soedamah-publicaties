@@ -3,7 +3,7 @@ require __DIR__ . '/../app/bootstrap.php';
 
 $books = books_published();
 $featured = $books[0] ?? null;
-$recent = array_slice(articles_published(), 0, 4);
+$recent = db()->query('SELECT * FROM articles WHERE published = 1 ORDER BY article_date DESC, id DESC LIMIT 4')->fetchAll();
 $lead = array_shift($recent);
 
 $pageTitle = 'Boeken en essays van Lachman Soedamah';
@@ -18,13 +18,15 @@ include APP_ROOT . '/app/templates/header.php';
   <?php if ($lead): ?>
     <article class="lead">
       <a href="<?= e(article_url($lead['slug'])) ?>">
-        <?php if ($lead['cover_file'] !== ''): ?>
+        <?php if ($lead['slug'] === WESTGRENS_SLUG): ?>
+          <img class="river-art" src="<?= e(asset_url('assets/samenvloeiing.svg')) ?>" alt="De New River en de Coeroeni komen samen in de Corantijn. Het gebied tussen de rivieren is betwist." width="720" height="380" fetchpriority="high">
+        <?php elseif ($lead['cover_file'] !== ''): ?>
           <img src="<?= e(url('uploads/articles/' . $lead['cover_file'])) ?>" alt="" fetchpriority="high">
         <?php endif; ?>
-        <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Uit het proefschrift · Met kaart' : 'Nieuwste artikel' ?></span>
+        <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Hoofdstuk 2 · Met kaart' : 'Nieuwste artikel' ?></span>
         <h2><?= e($lead['slug'] === WESTGRENS_SLUG ? 'De Surinaams-Guyanese grens' : $lead['title']) ?><span aria-hidden="true">&nbsp;→</span></h2>
         <p><?= e($lead['slug'] === WESTGRENS_SLUG
-          ? 'Welke rivier moet de grens volgen? Volg de loop van de Corantijn en ontdek waarom Suriname en Guyana de kaarten anders lezen.'
+          ? 'De New River is bijna twee keer zo breed als de Coeroeni. Welke rivier moet de grens volgen?'
           : ($lead['excerpt'] ?: article_excerpt_from_body($lead['body_html'], 155))) ?></p>
       </a>
     </article>
