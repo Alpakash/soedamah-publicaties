@@ -11,7 +11,7 @@ html { scroll-behavior:auto; }
   --sans:Manrope,system-ui,sans-serif; --serif:var(--sans);
   background:var(--paper); overflow-wrap:anywhere; font-size:1.04rem; font-weight:500;
 }
-.wrap { max-width:1200px; padding-inline:clamp(16px,4.6vw,32px); }
+.wrap { max-width:1360px; padding-inline:clamp(16px,4.6vw,32px); }
 main.wrap { padding-top:0; }
 .edition :where(div,span,article,section,figure,form,details,nav,aside,button,input,select) { min-width:0; }
 .edition :where(img,svg,input,select,button,textarea,fieldset) { max-width:100%; }
@@ -128,10 +128,17 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 }
 
 /* Artikelen en boeken */
+@media screen and (min-width:1024px) {
+  .edition { --reading-size:clamp(1.17rem,1.5vw,1.25rem); }
+  .article-detail:not(.wg-ready), .article-detail + .author-mini,
+  .edition .companion, .edition .companion + .author-mini { max-width:760px; }
+  .article-detail:not(.wg-ready) > .article-hero { max-height:600px; object-position:center; }
+}
 .article-detail:not(.wg-ready) h1 { margin:.6rem 0 1.5rem; font-size:clamp(2rem,4vw,3.35rem); }
 .article-detail:not(.wg-ready) .article-body,.book-description {
   font:450 clamp(1.1rem,1.42vw,1.2rem)/1.72 var(--sans); color:var(--ink); text-wrap:pretty; hyphens:manual;
 }
+.article-detail:not(.wg-ready) .article-body { font-size:var(--reading-size,clamp(1.1rem,1.42vw,1.2rem)); }
 .article-detail:not(.wg-ready) .article-body :is(h2,h3) { line-height:1.27; scroll-margin-block:1.3rem; }
 .article-detail:not(.wg-ready) .article-body h2 { font-size:1.58rem; }
 .article-detail:not(.wg-ready) .article-body h3 { font:750 1.17rem/1.45 var(--sans); }
