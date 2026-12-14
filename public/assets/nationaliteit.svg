@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390">
+<title>Twee paspoorten</title>
+<defs>
+<pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#17636c" opacity=".22"/></pattern>
+<g id="cover">
+ <rect x="7" y="12" width="216" height="288" rx="10" fill="#192e34" opacity=".22"/>
+ <rect width="216" height="288" rx="10"/>
+ <path d="M13 1V287" stroke="#0f1823" opacity=".35" stroke-width="4"/>
+ <g fill="none" stroke="#f4d398" stroke-width="2.5">
+ <path d="M60 47H163M84 60H137M92 246H129V267H92Z"/>
+ <circle cx="110" cy="256" r="6"/>
+ <circle cx="110" cy="150" r="59"/>
+ <ellipse cx="110" cy="150" rx="30" ry="59"/>
+ <path d="M110 91V209M51 150H169M59 120Q110 137 161 120M59 180Q110 163 161 180"/>
+ </g>
+</g></defs>
+<rect width="720" height="390" fill="#c6dfd8"/>
+<rect width="720" height="390" fill="url(#grid)"/>
+<g fill="none" stroke="#237068" opacity=".55">
+<ellipse cx="354" cy="195" rx="288" ry="124" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="293" ry="129" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="298" ry="134" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="303" ry="139" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="308" ry="144" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="313" ry="149" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="318" ry="154" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="323" ry="159" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="328" ry="164" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="333" ry="169" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="338" ry="174" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="343" ry="179" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="348" ry="184" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="353" ry="189" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="358" ry="194" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="363" ry="199" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="368" ry="204" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="373" ry="209" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="378" ry="214" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="383" ry="219" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="388" ry="224" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="393" ry="229" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="398" ry="234" transform="rotate(-16 354 195)"/>
+<ellipse cx="354" cy="195" rx="403" ry="239" transform="rotate(-16 354 195)"/>
+</g><use href="#cover" fill="#134942" transform="translate(143 74) rotate(-13 108 144)"/>
+<use href="#cover" fill="#832e36" transform="translate(340 36) rotate(13 108 144)"/>
+</svg>

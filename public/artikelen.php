@@ -7,9 +7,9 @@ $metaDescription = 'Artikelen en beschouwingen van Lachman Soedamah over Surinam
 $canonicalUrl = articles_url();
 include APP_ROOT . '/app/templates/header.php';
 ?>
-<section class="intro">
+<section class="archive-title">
   <h1>Artikelen</h1>
-  <p>Beschouwingen over Suriname, recht, mens en maatschappij.</p>
+  <span><?= count($articles) ?> <?= count($articles) === 1 ? 'publicatie' : 'publicaties' ?></span>
 </section>
 
 <?php if (!$articles): ?>
