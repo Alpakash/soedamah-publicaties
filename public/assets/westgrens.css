@@ -258,8 +258,8 @@ html:has(.wg dialog[open]) { overflow:hidden; }
   }
   .wa-locator strong { display:block; color:var(--ink); margin:.7rem 0 .25rem; font-size:1.02rem; }
   .wa-inset { position:relative; aspect-ratio:1; background:url('westgrens-regio.svg?v=5#klein') center/cover; border:1px solid var(--line); }
-  .wa-inset span {
-    position:absolute; width:15px; height:15px; border-radius:50%; transform:translate(-50%,-50%);
+  .wa-inset span::before {
+    content:""; position:absolute; left:0; top:0; width:15px; height:15px; border-radius:50%; transform:translate(-50%,-50%);
     background:#933c17; border:2px solid white; box-shadow:0 0 0 5px #b744152e;
   }
 }
@@ -281,8 +281,8 @@ html:has(.wg dialog[open]) { overflow:hidden; }
   src:url('manrope-latin.woff2') format('woff2'); font-display:swap;
 }
 body:has(.wg-ready) {
-  --paper:#fff; --card:#fff; --ink:#192e34; --accent:#075e65; --accent-dark:#10444a;
-  --accent-soft:#e5f1ee; --muted:#506468; --line:#d3dcd9;
+  --paper:#fbf7ef; --card:#fffdf8; --ink:#192e34; --accent:#075e65; --accent-dark:#10444a;
+  --accent-soft:#e5f1ee; --muted:#506468; --line:#d9ceba;
   --sans:Manrope,system-ui,sans-serif; background:var(--paper); color:var(--ink);
 }
 .wg-ready { --forest:#156259; max-width:none; }
@@ -531,7 +531,8 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
     font-variant-numeric:tabular-nums; position:relative;
   }
   .wa-dates a::before {
-    content:""; position:absolute; left:-4px; width:6px; height:6px; background:white;
+    content:""; position:absolute; left:0; top:50%; transform:translate(-50%,-50%); width:10px; height:10px; background:var(--paper);
+    box-sizing:border-box; z-index:2; box-shadow:0 0 0 2px var(--paper);
     border:1px solid currentColor; border-radius:50%;
   }
   .wa-rail .wa-dates a:is(:hover,[aria-current]) { color:var(--accent); font-weight:800; }
@@ -539,13 +540,10 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
     position:absolute; inset:calc(var(--row)/2) auto calc(var(--row)/2) -1px;
     width:2px; background:var(--line); pointer-events:none; --read:0%;
   }
-  .is-reading .wa-track::before,.is-reading .wa-track::after {
+  .is-reading .wa-track::before {
     content:""; position:absolute; width:100%; height:var(--read); background:var(--accent); z-index:1;
   }
-  .is-reading .wa-track::after {
-    top:var(--read); width:12px; height:12px; left:50%; transform:translate(-50%,-50%);
-    border-radius:50%; box-shadow:0 0 0 3px white;
-  }
+  .wa-dates a[aria-current]::before { background:var(--accent); border-color:var(--accent); }
   .wa-year { color:var(--accent); font:750 1.22rem/1.4 var(--sans); margin-bottom:.65rem; }
 }
 @media screen and (min-width:1180px) and (max-height:730px) {
@@ -554,9 +552,9 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-dates { --row:2.1rem; }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .wa-inset span { transition:left .38s ease,top .38s ease; }
-  .wa-track::after { transition:top .15s ease-out; }
-  .wa-track::before { transition:height .15s ease-out; }
+  .wa-inset span,.wa-mini span { transition:transform .75s cubic-bezier(.33,0,.16,1); }
+
+  .wa-track::before { transition:height .35s ease-out; }
   .wa-measures div:after { transform-origin:left; animation:wa-compare .65s ease-out; }
   @keyframes wa-compare { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 }
@@ -599,8 +597,8 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
     background:url('westgrens-regio.svg?v=5#klein') center/cover;
     border-radius:.2rem; position:relative;
   }
-  .wa-mini span {
-    position:absolute; width:.6rem; height:.6rem; border-radius:50%;
+  .wa-mini span::before {
+    content:""; position:absolute; left:0; top:0; width:.6rem; height:.6rem; border-radius:50%;
     transform:translate(-50%,-50%); background:#a83d14; border:1.5px solid white;
   }
   .wg-ready .article-body > * { scroll-margin-top:5rem; }
@@ -611,7 +609,7 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-context.has-place { display:block; }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .wa-mini span { transition:left .38s ease,top .38s ease; }
+
   .wa-place { animation:wa-place-in .24s ease-out; }
   @keyframes wa-place-in { from { opacity:.5; } }
   @supports (animation-timeline:view()) {
@@ -644,8 +642,8 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-reading { --margin-column:clamp(224px,calc(50% - 454px),264px); }
   .wa-rail a,.wa-rail .wa-dates a { font-size:1rem; }
   .wa-rail a[aria-current] { border-left-width:4px; font-weight:800; }
-  .wa-dates a::before { width:10px; height:10px; left:-6px; border-width:2px; }
-  .is-reading .wa-track::after { width:15px; height:15px; }
+  .wa-dates a::before { width:12px; height:12px; border-width:2px; }
+
   .wa-inset::before,.wa-inset::after {
     position:absolute; font:750 .82rem/1.2 var(--sans); color:#304c48;
     text-shadow:0 0 3px white; letter-spacing:.04em;
@@ -688,9 +686,23 @@ html:has(.wa-viewer[open]) { overflow:hidden; }
 }
 .wa-controls button:disabled { opacity:.5; cursor:default; }
 .wa-controls button:last-child { margin-left:auto; background:var(--accent); color:white; }
-.wa-pan { flex:1; overflow:auto; overscroll-behavior:contain; background:#e9efed; display:flex; }
+.wa-pan { flex:1; overflow:auto; overscroll-behavior:contain; background:#eee5d6; display:flex; }
 .wa-pan:focus-visible { outline-offset:-4px; }
 .wa-pan img { margin:auto; flex:none; height:auto; max-width:none; }
 @media print {
   .wa-enlarge::after,.wa-viewer[open] { display:none; }
 }
+
+/* De zee staat onderaan op het originele blad van Ottens. */
+.wg-ready .article-body img[data-map], .wg-copy img[data-map] {
+  width: min(100%,560px); height:auto; display:block; margin-inline:auto;
+}
+.wa-detail:has(img[data-map]) { display:block; overflow:hidden; aspect-ratio:560/518; }
+.wg-ready .article-body .wa-detail img[data-map="1"] {
+  width:224%; max-width:none; transform:translate(-52%, -51%);
+}
+.wa-enlarge:has(img[data-map]) { width:min(100%,560px); }
+.wa-credit { display:block; margin-top:.4rem; color:var(--accent); }
+
+.wa-inset span,.wa-mini span { position:absolute; inset:0; pointer-events:none; }
+.wa-inset,.wa-mini { overflow:hidden; }
