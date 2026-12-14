@@ -21,7 +21,7 @@ if ($book['cover_file'] !== '') {
 $isFree = (int) $book['price_cents'] <= 0;
 include APP_ROOT . '/app/templates/header.php';
 ?>
-<nav class="breadcrumb"><a href="<?= e(url()) ?>">Publicaties</a> <span>/</span> <?= e($book['title']) ?></nav>
+<nav class="breadcrumb"><a href="<?= e(url('#publicaties')) ?>">← Alle boeken</a></nav>
 <article class="book-detail">
   <div class="book-detail-cover">
     <?php if ($book['cover_file'] !== ''): ?>
@@ -44,6 +44,9 @@ include APP_ROOT . '/app/templates/header.php';
     <?php endif; ?>
     <p class="book-detail-author">door Lachman Soedamah</p>
 
+    <?php if ($book['slug'] === 'suriname-compleet' && ($fragment = published_westgrens_url())): ?>
+      <a class="fragment" href="<?= e($fragment) ?>">Lees het gratis fragment uit hoofdstuk 2 →</a>
+    <?php endif; ?>
     <div class="buy-box">
       <p class="buy-price"><?= e(format_price((int) $book['price_cents'])) ?>
         <span class="formats"><?= e(book_formats_label($book)) ?></span>
@@ -67,10 +70,12 @@ include APP_ROOT . '/app/templates/header.php';
           <form method="post" action="<?= e(url('mandje.php')) ?>" class="inline-form">
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="id" value="<?= (int) $book['id'] ?>">
-            <button type="submit" class="btn btn-primary">Kopen</button>
+            <button type="submit" class="btn btn-primary">In winkelmandje</button>
           </form>
         <?php endif; ?>
-        <?php if (book_is_physical($book)): ?>
+        <?php if (!book_is_physical($book)): ?>
+          <p class="buy-note">Na betaling kun je het boek downloaden. Je ontvangt de link ook per e-mail.</p>
+        <?php else: ?>
           <p class="buy-note">Dit is een gedrukte uitgave; we versturen het boek per post naar
              het adres dat je bij het afrekenen opgeeft.</p>
         <?php endif; ?>

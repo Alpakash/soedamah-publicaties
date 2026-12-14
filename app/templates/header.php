@@ -33,28 +33,30 @@ $isAdminVisitor = isset($_COOKIE['sp_admin']) && admin_logged_in();
 <?php endif; ?>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="<?= e(asset_url('assets/style.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset_url('assets/uitgave.css')) ?>">
 </head>
-<body>
+<body class="edition">
+<a class="skip" href="#hoofdtekst">Naar de inhoud</a>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="<?= e(url()) ?>">
       <span class="brand-name">Lachman Soedamah</span>
-      <span class="brand-sub">Publicaties</span>
+      <span class="brand-sub">Over Suriname, recht en samenleving</span>
     </a>
-    <nav class="site-nav">
-      <a href="<?= e(url('#publicaties')) ?>">Boeken</a>
-      <a href="<?= e(articles_url()) ?>">Artikelen</a>
-      <a href="<?= e(url('#over-de-auteur')) ?>">Over de auteur</a>
+    <nav class="site-nav" aria-label="Hoofdnavigatie">
+      <a href="<?= e(url('#publicaties')) ?>"<?= isset($book) && !isset($article) ? ' aria-current="true"' : '' ?>>Boeken</a>
+      <a href="<?= e(articles_url()) ?>"<?= isset($article) || isset($articles) ? ' aria-current="true"' : '' ?>>Artikelen</a>
+      <a href="<?= e(url('#over-de-auteur')) ?>">Auteur</a>
       <?php if ($isAdminVisitor): ?>
         <a href="<?= e(url('admin/')) ?>">Backoffice</a>
       <?php endif; ?>
       <?php $cartCount = function_exists('cart_books') ? count(cart_books()) : 0; ?>
       <a class="nav-cart" href="<?= e(url('mandje.php')) ?>"
-         aria-label="Winkelmandje<?= $cartCount > 0 ? ' (' . $cartCount . ' publicaties)' : '' ?>">
-        <?= cart_icon_svg() ?>
+         aria-label="Mandje<?= $cartCount > 0 ? ' (' . $cartCount . ' publicaties)' : '' ?>">
+        <?= cart_icon_svg() ?> Mandje
         <?php if ($cartCount > 0): ?><span class="nav-cart-badge"><?= $cartCount ?></span><?php endif; ?>
       </a>
     </nav>
   </div>
 </header>
-<main class="wrap">
+<main id="hoofdtekst" tabindex="-1" class="wrap">

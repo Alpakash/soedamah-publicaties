@@ -98,3 +98,11 @@ function article_excerpt_from_body(string $bodyHtml, int $maxLength = 220): stri
     }
     return $truncated . '…';
 }
+
+const WESTGRENS_SLUG = 'de-surinaams-guyanese-grens-historische-achtergronden-en-mogelijke-oplossingen';
+
+function published_westgrens_url(): ?string
+{
+    $story = article_find_by_slug(WESTGRENS_SLUG);
+    return $story && (int) $story['published'] ? article_url(WESTGRENS_SLUG) : null;
+}

@@ -80,7 +80,7 @@
   const nav = [...root.querySelectorAll('.wg-nav button:not(.wg-start)')];
   const book = document.createElement('aside');
   book.className = 'wg-book';
-  book.innerHTML = '<div><div class="wg-label">Het proefschrift van Lachman Soedamah</div><h2>Suriname compleet?</h2><p>Hoe weeg je een meting uit 1871 tegen een grenssteen uit 1936? In zijn proefschrift onderzoekt Lachman Soedamah welke rol het volkenrecht kan spelen bij het oplossen van Surinames grensgeschillen.</p><a href="https://publicaties.soedamah.nl/boek/suriname-compleet">Bekijk het volledige proefschrift →</a></div>';
+  book.innerHTML = '<div><div class="wg-label">Het proefschrift van Lachman Soedamah</div><h2>Suriname compleet?</h2><p>Hoe weeg je een meting uit 1871 tegen een grenssteen uit 1936? In zijn proefschrift onderzoekt Lachman Soedamah welke rol het volkenrecht kan spelen bij het oplossen van Surinames grensgeschillen.</p><a href="/boek/suriname-compleet">Bekijk de boekbeschrijving en prijs →</a></div>';
   const cover = article.querySelector('.article-hero');
   if (cover) {
     const jacket=cover.cloneNode();
@@ -366,7 +366,7 @@
     if(view!==i) draw(i,i?24:18);
   })));
   controls.append(switcher,register);
-  atlas.append(canvas);
+  atlas.append(el('p','Kies een plaats. De titel onder de kaart brengt je naar de passage.','wa-instruction'),canvas);
   function card(id,site) {
     const item=events[id];
     locationLine.textContent=site[0]+' · '+item.date;
@@ -388,11 +388,25 @@
     chosen=id;
     chosenSite=site;
     restoreCard();
-    if(announce) message.textContent=site[0]+'. '+events[id].title+'. '+blurbs[id];
+    if(announce) {
+      message.textContent=site[0]+'. '+events[id].title+'. '+blurbs[id];
+      const active=map.querySelector('.wa-tag[aria-current]');
+      if(active && getComputedStyle(active).position==='static' && heading.getBoundingClientRect().bottom>innerHeight) {
+        heading.scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+    }
   }
   // De eerste weergave bevat alleen de vier plaatsen langs de rivier.
   function showPlaces() {
-    map.classList.toggle('wa-river',!morePlaces.open && !view);
+    const compact = !morePlaces.open && !view;
+    map.classList.toggle('wa-river',compact);
+    let next=0;
+    map.querySelectorAll('.wa-tag').forEach((tag,i)=>{
+      if (compact && !riverSites.has(i)) return;
+      const number=String(++next);
+      tag.dataset.number=number;
+      lines.children[i].querySelector('text').textContent=number;
+    });
   }
   morePlaces.addEventListener('toggle',()=>{
     if(!morePlaces.open && (view || !riverSites.has(places[0].indexOf(chosenSite)))) draw(0,18);
@@ -401,7 +415,6 @@
   function draw(layer,id,place=placeFor(id,layer)) {
     if(layer || !riverSites.has(places[0].indexOf(place))) morePlaces.open=true;
     view=layer;
-    showPlaces();
     map.classList.toggle('wa-world',!!view);
     map.replaceChildren(lines);
     lines.replaceChildren();
@@ -413,6 +426,11 @@
       const dest=active?id:primary[view][i];
       const line=document.createElementNS(lines.namespaceURI,'g');
       line.innerHTML='<path d="M'+x+' '+y+' L'+lx+' '+ly+'"/><circle cx="'+x+'" cy="'+y+'" r="7"/>';
+      // Bij grote tekst worden de knoppen een genummerde lijst onder de kaart.
+      const key = document.createElementNS(lines.namespaceURI,'text');
+      key.setAttribute('x',lx);
+      key.setAttribute('y',ly);
+      line.append(key);
       line.classList.toggle('is-current',active);
       lines.append(line);
       const tag=button(name,()=>selectPlace(dest,site));
@@ -441,12 +459,14 @@
       area.onclick=()=>selectPlace(place===places[0][7]?id:primary[0][7],places[0][7]);
       map.prepend(area);
     }
+    showPlaces();
     selectPlace(id,place,false);
   }
   function toMap() {
     if(modal.open) modal.close();
     const pin=map.querySelector('.wa-tag[aria-current]');
     canvas.scrollIntoView({block:'center',behavior:'instant'});
+    if (pin && getComputedStyle(pin).position === 'static') pin.scrollIntoView({block:'center',behavior:'instant'});
     pin?.focus({preventScroll:true});
   }
   function locate(id,layer=0) {
@@ -635,14 +655,14 @@
   const intro=el('div','','wa-lead');
   intro.id='wg-inleiding';
   intro.tabIndex=-1;
-  intro.innerHTML=`<p>In 1871 varen Charles Barrington Brown en James Sawkins de Corantijn op. Waar twee rivieren samenkomen, meet Brown hun breedte.</p>
+  intro.innerHTML=`<p class="wa-question">Welke rivier moet de grens volgen?</p>
+    <p>In 1871 varen Charles Barrington Brown en James Sawkins de Corantijn op. Waar twee rivieren samenkomen, meet Brown hun breedte.</p>
     <figure class="wa-measures">
       <figcaption>Breedte bij de monding</figcaption>
       <div>New River <strong>272 yard</strong></div>
       <div>Coeroeni <strong>138 yard</strong></div>
     </figure>
-    <p>De New River is bijna twee keer zo breed. Toch geldt op de kaart van de geologen de Coeroeni als hoofdloop.</p>
-    <p class="wa-question">Welke rivier moet de grens volgen?</p>`;
+    <p>De New River is bijna twee keer zo breed. Toch geldt op de kaart van de geologen de Coeroeni als hoofdloop.</p>`;
   const bar=el('nav','','wg-reader');
   bar.setAttribute('aria-label','Inhoud van dit artikel');
   const menu=el('details','');
@@ -788,7 +808,7 @@
   atlasLink.href=explore.href;
 
   const bookLink=book.querySelector('a').cloneNode();
-  bookLink.textContent='Volledig proefschrift';
+  bookLink.textContent='Boek en prijs';
   contents.append(bookLink.cloneNode(true));
   const sideMap=mapLink.cloneNode(true);
   sideMap.textContent='Kaart';
@@ -802,7 +822,10 @@
   if(subtitle.length) title.replaceChildren(name,el('span',': '),el('em',subtitle.join(': ')));
   title.before(opening);
   const byline=el('div','','wa-author');
-  byline.append(el('span','Lachman Soedamah · Hoofdstuk 2'));
+  const sourceLink=book.querySelector('a').cloneNode();
+  sourceLink.textContent='Suriname compleet?';
+  sourceLink.setAttribute('aria-label','Suriname compleet? — boekbeschrijving en prijs');
+  byline.append(sourceLink,el('span','Hoofdstuk 2'));
   const date=article.querySelector('.article-meta');
   if(date) byline.append(date);
   titlePage.append(title,byline,intro);
@@ -813,22 +836,6 @@
   atlas.append(hint);
   geography.append(atlas,preview,morePlaces);
   opening.append(titlePage,geography);
-  const header=document.querySelector('.site-header .header-inner');
-  const siteNav=header?.querySelector('.site-nav');
-  if(siteNav) {
-    const toggle=button('Menu',()=>changeMenu(!header.classList.contains('wa-visible')));
-    toggle.className='wa-menu';
-    toggle.setAttribute('aria-expanded','false');
-    function changeMenu(expanded) {
-      header.classList.toggle('wa-visible',expanded);
-      toggle.setAttribute('aria-expanded',String(expanded));
-      toggle.textContent=expanded?'Sluit ×':'Menu';
-    }
-    header.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){changeMenu(false);toggle.focus();}
-    });
-    siteNav.before(toggle);
-  }
   body.before(bar,reading);
   // Op brede schermen geeft de marge per passage het betrokken gebied aan.
   const locator=el('aside','','wa-locator');

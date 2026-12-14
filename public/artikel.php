@@ -20,7 +20,7 @@ if ($article['cover_file'] !== '') {
 }
 include APP_ROOT . '/app/templates/header.php';
 ?>
-<nav class="breadcrumb"><a href="<?= e(articles_url()) ?>">Artikelen</a> <span>/</span> <?= e($article['title']) ?></nav>
+<nav class="breadcrumb"><a href="<?= e(articles_url()) ?>">← Alle artikelen</a></nav>
 <?php if (isset($_COOKIE['sp_admin']) && admin_logged_in()): ?>
   <p class="admin-edit-bar">
     <a class="btn btn-small btn-secondary" href="<?= e(url('admin/artikel-bewerken.php?id=' . $article['id'])) ?>">Bewerken</a>
@@ -42,12 +42,28 @@ include APP_ROOT . '/app/templates/header.php';
     <img class="article-hero" src="<?= e(url('uploads/articles/' . $article['cover_file'])) ?>"
          alt="">
   <?php endif; ?>
-  <div class="article-body"><?= $article['body_html'] ?></div>
-  <?php if ($article['slug'] === 'de-surinaams-guyanese-grens-historische-achtergronden-en-mogelijke-oplossingen'): ?>
+  <div class="article-body"><?php
+    $content = $article['body_html'];
+    if ($article['slug'] === 'mogelijkheden-om-surinaamse-grensgeschillen-op-te-lossen') {
+        // De genummerde kopjes in deze oudere publicatie staan tussen regeleinden.
+        $content = preg_replace('~<b>(\d+\. [^<]+)</b>\s*<br\s*/?>~u', '<h2>$1</h2>', $content) ?? $content;
+    }
+    echo $content;
+  ?></div>
+  <?php if ($article['slug'] === WESTGRENS_SLUG): ?>
     <link rel="stylesheet" href="<?= e(asset_url('assets/westgrens.css')) ?>">
     <script defer src="<?= e(asset_url('assets/westgrens.js')) ?>"></script>
+  <?php else: ?>
+    <script defer src="<?= e(asset_url('assets/lezen.js')) ?>"></script>
   <?php endif; ?>
   <?= article_source_html($article) ?>
+  <?php if ($article['slug'] === 'tigri-van-parlementaire-vragen-naar-een-nationale-grensstrategie' && ($fragment = published_westgrens_url())): ?>
+    <aside class="related">
+      <span class="rubric">Historische achtergrond</span>
+      <a href="<?= e($fragment) ?>#wg-O">Wat gebeurde er in 1969 in het Tigri-gebied?</a>
+      <a href="<?= e($fragment) ?>#wg-kaart">Bekijk het grensgebied op de kaart</a>
+    </aside>
+  <?php endif; ?>
 </article>
 
 <aside class="author-mini">
