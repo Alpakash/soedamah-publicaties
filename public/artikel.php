@@ -12,6 +12,8 @@ if ($article === null || !(int) $article['published']) {
     exit;
 }
 
+require_once APP_ROOT . '/app/leeseditie.php';
+$intro = article_intro($article['slug']);
 $pageTitle = $article['title'];
 $metaDescription = $article['excerpt'] !== '' ? $article['excerpt'] : article_excerpt_from_body($article['body_html']);
 $canonicalUrl = article_url($article['slug']);
@@ -38,17 +40,18 @@ include APP_ROOT . '/app/templates/header.php';
     </p>
   <?php endif; ?>
   <h1><?= e($article['title']) ?></h1>
+  <?php if ($intro !== ''): ?>
+    <p class="article-intro"><?= e($intro) ?></p>
+  <?php endif; ?>
   <?php if ($article['cover_file'] !== ''): ?>
     <img class="article-hero" src="<?= e(url('uploads/articles/' . $article['cover_file'])) ?>"
          alt="">
+    <?php if ($article['slug'] === 'tigri-van-parlementaire-vragen-naar-een-nationale-grensstrategie' && $article['cover_file'] === 'nieuw-655a3c6f.jpg'): ?>
+      <p class="article-caption">Het bord gaat over Essequibo, het grensgeschil van Guyana met Venezuela. Bij Tigri gaat het om de grens met Suriname.</p>
+    <?php endif; ?>
   <?php endif; ?>
   <div class="article-body"><?php
-    $content = $article['body_html'];
-    if ($article['slug'] === 'mogelijkheden-om-surinaamse-grensgeschillen-op-te-lossen') {
-        // De genummerde kopjes in deze oudere publicatie staan tussen regeleinden.
-        $content = preg_replace('~<b>(\d+\. [^<]+)</b>\s*<br\s*/?>~u', '<h2>$1</h2>', $content) ?? $content;
-    }
-    echo $content;
+    echo article_reading_html($article['slug'], $article['body_html']);
   ?></div>
   <?php if ($article['slug'] === WESTGRENS_SLUG): ?>
     <link rel="stylesheet" href="<?= e(asset_url('assets/westgrens.css')) ?>">

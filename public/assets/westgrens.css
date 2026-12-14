@@ -581,3 +581,54 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-locator .wa-stat::after { animation:wa-reveal .55s ease-out; }
   @keyframes wa-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
 }
+
+/* Het kaartje deelt dezelfde ruimte met de bestaande leesbalk. */
+.wa-context { margin-left:auto; text-align:right; }
+.wa-place,.wa-mini { display:none; }
+@media screen and (max-width:1179.98px) and (min-height:26rem) {
+  .wg-reader { min-height:3.85rem; gap:.4rem; }
+  .wa-context.has-place {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    column-gap:.75rem; line-height:1.28;
+  }
+  .has-place .wa-current { font-size:.88rem; font-variant-numeric:tabular-nums; }
+  .has-place .wa-place { display:block; font-size:.96rem; font-weight:750; color:var(--ink); }
+  .has-place .wa-mini {
+    display:block; grid-column:2; grid-row:1/3; height:3.3rem; aspect-ratio:1;
+    background:url('westgrens-regio.svg?v=5#klein') center/cover;
+    border-radius:.2rem; position:relative;
+  }
+  .wa-mini span {
+    position:absolute; width:.6rem; height:.6rem; border-radius:50%;
+    transform:translate(-50%,-50%); background:#a83d14; border:1.5px solid white;
+  }
+  .wg-ready .article-body > * { scroll-margin-top:5rem; }
+}
+.wg-reader { container-type:inline-size; }
+@container (max-width:17rem) {
+  .has-place .wa-mini { display:none; }
+  .wa-context.has-place { display:block; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .wa-mini span { transition:left .38s ease,top .38s ease; }
+  .wa-place { animation:wa-place-in .24s ease-out; }
+  @keyframes wa-place-in { from { opacity:.5; } }
+  @supports (animation-timeline:view()) {
+    .wa-inline .wa-stat::after, .wa-lead .wa-measures div::after {
+      animation:wa-reveal linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 18%;
+    }
+  }
+}
+
+@container (max-width:14rem) {
+  .has-place .wa-place { display:none; }
+  .wa-context { max-width:55%; line-height:1.2; }
+  .wa-current { font-size:.82rem; }
+}
+@container (max-width:11rem) {
+  .wa-context:not(.has-place) { display:none; }
+  .wa-context.has-place .wa-current { display:none; }
+  .wa-context.has-place::after { content:attr(data-letter); font-weight:750; color:var(--accent); }
+}

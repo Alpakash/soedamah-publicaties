@@ -691,7 +691,14 @@
   const sectionName=el('span','Hoofdstuk 2','wa-current');
   contents.prepend(mapLink);
   contents.append(explore);
-  bar.append(menu,sectionName,progress);
+  const readingContext=el('div','','wa-context');
+  const placeName=el('span','','wa-place');
+  const miniature=el('span','','wa-mini');
+  miniature.setAttribute('aria-hidden','true');
+  const readingMarker=el('span','');
+  miniature.append(readingMarker);
+  readingContext.append(sectionName,placeName,miniature);
+  bar.append(menu,readingContext,progress);
   function fitContents(){
     if(!menu.open) return;
     const rect=bar.getBoundingClientRect();
@@ -953,10 +960,24 @@
       }
       showRegion(null);
       fitContents();
+      // Eén vaste regel met twee tekstregels en een kaartje, zonder extra onderbalk.
+      const site=eventIndex>=0 ? placeFor(eventIndex+14) : null;
+      const place=site?.[0] || '';
+      if(placeName.textContent!==place){
+        placeName.textContent=place;
+        readingContext.classList.toggle('has-place',!!site);
+        if(site){
+          readingMarker.style.left=site[1]/6+'%';
+          readingMarker.style.top=site[2]/6+'%';
+        }
+      }
       const currentTitle=root.getBoundingClientRect().top<innerHeight*.26?'Verdieping':
-        eventIndex>=0 ? 'Passage '+labels[eventIndex+14]+' · '+years[eventIndex] :
+        eventIndex>=0 ? labels[eventIndex+14]+' · '+years[eventIndex] :
         entries[index]?.textContent || 'Hoofdstuk 2';
-      if(sectionName.textContent!==currentTitle) sectionName.textContent=currentTitle;
+      if(sectionName.textContent!==currentTitle){
+        readingContext.dataset.letter=eventIndex>=0 ? labels[eventIndex+14] : '';
+        sectionName.textContent=currentTitle;
+      }
       const rect=body.getBoundingClientRect();
       const current=Math.round(10000*(window.innerHeight-rect.top)/rect.height)/100;
       const value=Math.min(100,Math.max(0,current));

@@ -282,3 +282,13 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 @media (max-width:23rem) {
   .archive-title span { display:none; }
 }
+
+.article-detail .article-intro {
+  margin:-.15rem 0 1.55rem; font:550 clamp(1.13rem,1.58vw,1.32rem)/1.56 var(--sans);
+  letter-spacing:-.012em; color:#354f55; text-wrap:pretty;
+}
+.article-detail .article-intro + .article-body { border-top:1px solid var(--line); padding-top:1.55rem; }
+.article-body .argument { padding-left:1.05rem; text-indent:-.72rem; }
+.article-body figure { margin-inline:0; }
+.article-body figure img { margin-inline:auto; }
+.article-caption { font-size:.96rem; line-height:1.5; color:var(--muted); margin:-.9rem 0 1.5rem; }
