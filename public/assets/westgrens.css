@@ -573,7 +573,8 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   background:linear-gradient(to right,var(--line) var(--from),#137b83 var(--from) var(--to),var(--line) var(--to));
 }
 .wa-stats.wa-inline:not([hidden]) { display:none; }
-@media screen and (max-width:1179.98px) {
+@media screen and (max-width:1179.98px), screen and (max-height:42rem) {
+  .wa-locator .wa-stats:not([hidden]) { display:none; }
   .wa-stats.wa-inline:not([hidden]) { display:block; max-width:32rem; margin:1.3rem 0 0; font-size:1rem; }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
