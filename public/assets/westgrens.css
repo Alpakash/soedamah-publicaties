@@ -517,3 +517,66 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-author { gap:.15rem .65rem; margin-top:.5rem; }
   .wa-lead { margin-top:.7rem; }
 }
+
+/* Vijf ingangen in de historische passages. De indicator volgt het leestempo. */
+.wa-years { border-bottom:1px solid var(--line); }
+.wg-reader .wa-years summary { color:var(--accent); }
+.wg-reader .wa-years a { padding-inline-start:1rem; }
+@media screen and (min-width:1180px) {
+  .wa-dates { position:relative; margin:.2rem 0 .45rem 1rem; --row:2.55rem; }
+  .wa-rail .wa-dates a {
+    display:flex; align-items:center; min-height:var(--row); padding:0 0 0 1.1rem;
+    border:0; color:var(--muted); font:550 .91rem/1.35 var(--sans);
+    font-variant-numeric:tabular-nums; position:relative;
+  }
+  .wa-dates a::before {
+    content:""; position:absolute; left:-4px; width:6px; height:6px; background:white;
+    border:1px solid currentColor; border-radius:50%;
+  }
+  .wa-rail .wa-dates a:is(:hover,[aria-current]) { color:var(--accent); font-weight:800; }
+  .wa-track {
+    position:absolute; inset:calc(var(--row)/2) auto calc(var(--row)/2) -1px;
+    width:2px; background:var(--line); pointer-events:none; --read:0%;
+  }
+  .is-reading .wa-track::before,.is-reading .wa-track::after {
+    content:""; position:absolute; width:100%; height:var(--read); background:var(--accent); z-index:1;
+  }
+  .is-reading .wa-track::after {
+    top:var(--read); width:12px; height:12px; left:50%; transform:translate(-50%,-50%);
+    border-radius:50%; box-shadow:0 0 0 3px white;
+  }
+  .wa-year { color:var(--accent); font:750 1.22rem/1.4 var(--sans); margin-bottom:.65rem; }
+}
+@media screen and (min-width:1180px) and (max-height:730px) {
+  .wa-rail { top:.75rem; max-height:calc(100vh - 1.5rem); }
+  .wa-rail a { padding-block:.3rem; }
+  .wa-dates { --row:2.1rem; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .wa-inset span { transition:left .38s ease,top .38s ease; }
+  .wa-track::after { transition:top .15s ease-out; }
+  .wa-track::before { transition:height .15s ease-out; }
+  .wa-measures div:after { transform-origin:left; animation:wa-compare .65s ease-out; }
+  @keyframes wa-compare { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+}
+
+
+.wa-stats:not([hidden]) { display:block; font:550 .9rem/1.5 var(--sans); color:var(--muted); }
+.wa-stats > span:not(.wa-stat) { display:block; margin-top:1.15rem; }
+.wa-stat {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline;
+  gap:.25rem; margin-top:.5rem; color:var(--ink);
+}
+.wa-stats .wa-stat strong { margin:0; font:700 1em/1.5 var(--sans); font-variant-numeric:tabular-nums; }
+.wa-stat::after {
+  content:""; width:100%; height:.5rem;
+  background:linear-gradient(to right,var(--line) var(--from),#137b83 var(--from) var(--to),var(--line) var(--to));
+}
+.wa-stats.wa-inline:not([hidden]) { display:none; }
+@media screen and (max-width:1179.98px) {
+  .wa-stats.wa-inline:not([hidden]) { display:block; max-width:32rem; margin:1.3rem 0 0; font-size:1rem; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .wa-locator .wa-stat::after { animation:wa-reveal .55s ease-out; }
+  @keyframes wa-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+}

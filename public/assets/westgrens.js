@@ -854,7 +854,73 @@
   // De voortgang geldt alleen voor de publicatie, tot aan de verdieping.
   const desktop=matchMedia('(min-width: 1180px)');
   const letters=starts.slice(14);
+  // Leespositie binnen A–W. De intervallen volgen passages, geen kalenderjaren.
+  const milestones=[0,4,8,14,22];
+  const dates=el('div','','wa-dates');
+  const track=el('span','','wa-track');
+  track.setAttribute('aria-hidden','true');
+  dates.append(track);
+  const links=milestones.map(i=>{
+    const link=el('a',years[i]);
+    link.href='#'+letters[i].id;
+    link.setAttribute('aria-label',years[i]+' · '+events[i+14].title);
+    link.title=events[i+14].title;
+    dates.append(link);
+    return link;
+  });
+  entries[1].after(dates);
+  const mobileDates=el('details','','wa-years');
+  mobileDates.append(el('summary','Jaartallen A–W'));
+  for(const item of links){
+    const link=item.cloneNode();
+    link.textContent=item.getAttribute('aria-label');
+    link.onclick=()=>{menu.open=false;};
+    mobileDates.append(link);
+  }
+  contents.querySelector('a[href="#wg-geschil"]').after(mobileDates);
+  const year=el('div','','wa-year');
+  function comparison(inText){
+    const figure=el('span','',inText?'wa-stats wa-inline':'wa-stats');
+    figure.setAttribute('role','group');
+    figure.setAttribute('aria-label','Metingen van Brown in 1871');
+    function measure(name,value,from,to){
+      const row=el('span',name,'wa-stat');
+      row.append(el('strong',value));
+      row.style.setProperty('--from',from*100+'%');
+      row.style.setProperty('--to',to*100+'%');
+      return row;
+    }
+    figure.append(el('span','Breedte in 1871'),
+      measure('New River','272 yard',0,1),measure('Coeroeni','138 yard',0,138/272),
+      el('span','Diepte in 1871'),measure('New River','6–30 voet',6/30,1),
+      measure('Coeroeni','8–28 voet',8/30,28/30));
+    return figure;
+  }
+  const riverComparison=comparison(false);
+  const conclusion=[...letters[4].querySelectorAll('.wa-break')].find(
+    item=>item.nextSibling?.textContent.startsWith('Zijn conclusie was dan ook'));
+  if(conclusion) conclusion.before(comparison(true));
+  locator.prepend(year);
+  locator.append(riverComparison);
   let currentSite=null;
+  let previous=-2;
+  function followPassage(i,top,bottom,mark) {
+    if(i!==previous){
+      previous=i;
+      dates.classList.toggle('is-reading',i>=0);
+      if(i>=0) year.textContent=labels[i+14]+' · '+years[i];
+      riverComparison.hidden=i!==4;
+      links.forEach((a,n)=>{
+        if(milestones[n]===i) a.setAttribute('aria-current','location');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    if(i<0) return;
+    const k=milestones.filter(n=>n<=i).length-1;
+    const t=Math.min(1,Math.max(0,(mark-top)/Math.max(1,bottom-top)));
+    const part=i===22 ? k : k+(i+t-milestones[k])/(milestones[k+1]-milestones[k]);
+    track.style.setProperty('--read',(part/(links.length-1)*100).toFixed(2)+'%');
+  }
   function showRegion(site) {
     if(currentSite===site) return;
     currentSite=site;
@@ -871,9 +937,13 @@
     pending=true;
     requestAnimationFrame(()=>{
       pending=false;
-      const index=stops.filter(h=>h.getBoundingClientRect().top<=window.innerHeight*.26).length-1;
-      const eventIndex=index===1 ? letters.filter(node=>node.getBoundingClientRect().top<=Math.max(120,innerHeight*.32)).length-1 : -1;
+      const mark=Math.max(100,innerHeight*.26);
+      const positions=stops.map(h=>h.getBoundingClientRect().top);
+      const index=positions.filter(y=>y<=mark).length-1;
+      const tops=index===1 ? letters.map(node=>node.getBoundingClientRect().top) : [];
+      const eventIndex=tops.filter(y=>y<=mark).length-1;
       if(desktop.matches) {
+        followPassage(eventIndex,tops[eventIndex],tops[eventIndex+1] ?? positions[2],mark);
         showRegion(eventIndex<0 ? null : placeFor(eventIndex+14));
         entries.forEach((entry,i)=>{
           if(i===index) entry.setAttribute('aria-current','location');
@@ -884,11 +954,11 @@
       showRegion(null);
       fitContents();
       const currentTitle=root.getBoundingClientRect().top<innerHeight*.26?'Verdieping':
-        eventIndex>=0 && letters[eventIndex].getBoundingClientRect().top<45 ? 'Passage '+labels[eventIndex+14]+' · '+years[eventIndex] :
+        eventIndex>=0 ? 'Passage '+labels[eventIndex+14]+' · '+years[eventIndex] :
         entries[index]?.textContent || 'Hoofdstuk 2';
       if(sectionName.textContent!==currentTitle) sectionName.textContent=currentTitle;
       const rect=body.getBoundingClientRect();
-      const current=Math.round(100*(window.innerHeight-rect.top)/rect.height);
+      const current=Math.round(10000*(window.innerHeight-rect.top)/rect.height)/100;
       const value=Math.min(100,Math.max(0,current));
       if (value!==progress.value) progress.value=value;
     });
