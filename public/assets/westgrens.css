@@ -552,8 +552,6 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
   .wa-dates { --row:2.1rem; }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .wa-inset span,.wa-mini span { transition:transform .75s cubic-bezier(.33,0,.16,1); }
-
   .wa-track::before { transition:height .35s ease-out; }
   .wa-measures div:after { transform-origin:left; animation:wa-compare .65s ease-out; }
   @keyframes wa-compare { from { transform:scaleX(0); } to { transform:scaleX(1); } }
@@ -706,3 +704,10 @@ html:has(.wa-viewer[open]) { overflow:hidden; }
 
 .wa-inset span,.wa-mini span { position:absolute; inset:0; pointer-events:none; }
 .wa-inset,.wa-mini { overflow:hidden; }
+
+/* De plaatsaanduiding volgt de tekst, ook als overige animaties zijn uitgeschakeld. */
+@media screen {
+  .wg-ready :is(.wa-inset,.wa-mini) span {
+    transition:transform .75s cubic-bezier(.33,0,.16,1);
+  }
+}
