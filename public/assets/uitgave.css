@@ -222,3 +222,4 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 .companion .reference { color:var(--accent); font:700 1rem/1.55 var(--sans); text-decoration:underline; }
 .companion a:hover .question { color:var(--accent); }
 @media print { .companion { display:none; } }
+.companion + .author-mini { max-width:720px; margin-inline:auto; }
