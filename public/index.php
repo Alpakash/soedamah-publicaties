@@ -3,6 +3,8 @@ require __DIR__ . '/../app/bootstrap.php';
 
 $books = books_published();
 $featured = $books[0] ?? null;
+$recent = array_slice(articles_published(), 0, 4);
+$lead = array_shift($recent);
 
 $pageTitle = 'Boeken en essays van Lachman Soedamah';
 $metaDescription = 'Boeken en essays van mr. dr. Lachman Soedamah over Suriname, recht, mens en maatschappij. Direct te downloaden als PDF of EPUB.';
@@ -11,53 +13,52 @@ if ($featured !== null && $featured['cover_file'] !== '') {
 }
 include APP_ROOT . '/app/templates/header.php';
 ?>
-<section class="hero">
-  <div class="hero-text">
-    <p class="kicker">Boeken &amp; essays · rechtstreeks van de auteur</p>
-    <h1>Publicaties van<br>Lachman Soedamah</h1>
-
-    <p class="hero-actions">
-      <a class="btn btn-primary btn-large" href="#publicaties">Bekijk de publicaties</a>
-      <a class="btn btn-ghost" href="#over-de-auteur">Over de auteur</a>
-    </p>
-  </div>
-  <div class="hero-visual">
-    <?php if ($featured !== null): ?>
-      <a class="hero-book" href="<?= e(book_url($featured['slug'])) ?>">
-        <span class="cover-frame">
-          <?php if (!book_has_deliverable($featured)): ?>
-            <span class="badge-floating">Nog niet beschikbaar</span>
-          <?php elseif (!book_orderable($featured)): ?>
-            <span class="badge-floating">Niet op voorraad</span>
-          <?php elseif (book_is_new($featured)): ?>
-            <span class="badge-floating">Nieuw</span>
-          <?php endif; ?>
-          <?php if ($featured['cover_file'] !== ''): ?>
-            <img class="book-cover" src="<?= e(url('cover.php?b=' . $featured['id'])) ?>"
-                 alt="Omslag van <?= e($featured['title']) ?>">
-          <?php else: ?>
-            <span class="book-cover cover-fallback"><span><?= e($featured['title']) ?></span></span>
-          <?php endif; ?>
-        </span>
-        <span class="hero-book-caption">
-          <strong><?= e($featured['title']) ?></strong>
-          <span><?= book_has_deliverable($featured)
-              ? e(format_price((int) $featured['price_cents'])) . ' · ' . e(book_formats_label($featured))
-              : 'Nog niet beschikbaar' ?></span>
-        </span>
+<h1 class="visually-hidden">Boeken en artikelen van Lachman Soedamah</h1>
+<div class="front">
+  <?php if ($lead): ?>
+    <article class="lead">
+      <a href="<?= e(article_url($lead['slug'])) ?>">
+        <?php if ($lead['cover_file'] !== ''): ?>
+          <img src="<?= e(url('uploads/articles/' . $lead['cover_file'])) ?>" alt="" fetchpriority="high">
+        <?php endif; ?>
+        <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Uit het proefschrift · Met kaart' : 'Nieuwste artikel' ?></span>
+        <h2><?= e($lead['slug'] === WESTGRENS_SLUG ? 'De Surinaams-Guyanese grens' : $lead['title']) ?> <span aria-hidden="true">→</span></h2>
+        <p><?= e($lead['slug'] === WESTGRENS_SLUG
+          ? 'Welke rivier moet de grens volgen? Volg de loop van de Corantijn en ontdek waarom Suriname en Guyana de kaarten anders lezen.'
+          : ($lead['excerpt'] ?: article_excerpt_from_body($lead['body_html'], 155))) ?></p>
       </a>
-    <?php else: ?>
-      <span class="cover-frame portrait-frame">
-        <img class="portrait" src="<?= e(url('assets/LSoedamah.jpeg')) ?>" alt="Portret van Lachman Soedamah">
-      </span>
-      <p class="hero-book-caption"><strong>mr. dr. Lachman Soedamah</strong>
-        <span>advocaat &amp; auteur</span></p>
-    <?php endif; ?>
-  </div>
-</section>
+    </article>
+  <?php endif; ?>
+  <?php if ($featured): ?>
+    <aside class="spotlight">
+      <a href="<?= e(book_url($featured['slug'])) ?>">
+        <?php if ($featured['cover_file'] !== ''): ?>
+          <img class="book-cover" src="<?= e(url('cover.php?b=' . $featured['id'])) ?>" alt="">
+        <?php endif; ?>
+        <div>
+          <span class="rubric">Uitgelicht boek</span>
+          <h2><?= e($featured['title']) ?> <span aria-hidden="true">→</span></h2>
+          <p><?= e($featured['subtitle']) ?></p>
+          <span class="edition-price"><?= book_orderable($featured)
+             ? e(format_price((int) $featured['price_cents'])) . ' · ' . e(book_formats_label($featured))
+             : 'Tijdelijk niet beschikbaar' ?></span>
+        </div>
+      </a>
+    </aside>
+  <?php endif; ?>
+</div>
+<?php if ($recent): ?>
+  <section class="latest">
+    <h2 class="section-title">Recente artikelen</h2>
+    <?php foreach ($recent as $article): ?>
+      <?php include APP_ROOT . '/app/templates/article-row.php'; ?>
+    <?php endforeach; ?>
+    <a class="all-stories" href="<?= e(articles_url()) ?>">Alle artikelen <span aria-hidden="true">→</span></a>
+  </section>
+<?php endif; ?>
 
 <section id="publicaties" class="shop-section">
-  <h2 class="section-title">Alle publicaties</h2>
+  <h2 class="section-title">Boeken</h2>
   <?php if (!$books): ?>
     <div class="empty-state">
       <p><strong>De eerste publicatie verschijnt hier binnenkort.</strong></p>
