@@ -54,6 +54,10 @@
   // Oorspronkelijke afbeeldingen van het hoofdstuk, ook in de bronvensters.
   const plates=['Duivelskreek op de historische kaart','Route van Schomburgk naar de Boven-Corantijn','Grenssteen bij het drielandenpunt'];
   const assetBase=document.currentScript?.src;
+  const archiveMaps=[
+    ['ottens-1767.jpg','R. en J. Ottens, 1767 · volledige kaart','https://commons.wikimedia.org/wiki/File:Landkaart_van_de_Volkplantingen_Suriname_en_Berbice_(1767).jpg'],
+    ['schomburgk-1843.jpg','Expeditie van 1843 · Royal Geographical Society, 1845','https://archive.org/details/jstor-1797903/page/n2/mode/1up']
+  ];
   function plate(i) {
     const img=el('img','');
     img.src=assetBase ? new URL('westgrens-2-'+i+'.png',assetBase).href : 'westgrens-2-'+i+'.png';
@@ -729,6 +733,24 @@
     const img=plate(i);
     img.loading='lazy';
     const credit=el('em',caption.textContent.replace('Zie afbeelding','Afbeelding'),'wa-caption');
+    const map=archiveMaps[i-1];
+    if(map && assetBase){
+      const fallback=img.src;
+      const link=el('a',map[1],'wa-credit');
+      link.href=map[2];
+      credit.append(link);
+      img.addEventListener('error',()=>{
+        img.removeAttribute('data-map');
+        img.width=[420,415][i-1];
+        img.height=[388,440][i-1];
+        link.remove();
+        img.src=fallback;
+      },{once:true});
+      img.dataset.map=String(i);
+      img.width=560;
+      img.height=i===1 ? 518 : 579;
+      img.src=new URL(map[0],assetBase).href;
+    }
     caption.replaceWith(img,credit);
     originalParts.set(node,node.cloneNode(true));
   }
@@ -758,23 +780,35 @@
     const x=(pan.scrollLeft+pan.clientWidth/2)/pan.scrollWidth;
     const y=(pan.scrollTop+pan.clientHeight/2)/pan.scrollHeight;
     zoom=factor;
+    if(!large.naturalWidth) return;
     const ratio=large.naturalWidth/large.naturalHeight;
     large.style.width=Math.min(pan.clientWidth,pan.clientHeight*ratio)*zoom+'px';
     pan.scrollLeft=pan.scrollWidth*x-pan.clientWidth/2;
     pan.scrollTop=pan.scrollHeight*y-pan.clientHeight/2;
     smaller.disabled=zoom<=1;
-    bigger.disabled=zoom>=4;
+    bigger.disabled=zoom>=limit();
+    if(zoom===1){ pan.scrollTop=0; pan.scrollLeft=0; }
+  }
+  const limit=()=>large.dataset.map==='1' ? 16 : large.dataset.map==='2' ? 8 : 4;
+  function showMap(){
+    if(!viewer.open || !large.naturalWidth) return;
+    fitZoom(1);
+    if(large.dataset.map==='1'){
+      fitZoom(2);
+      pan.scrollLeft=pan.scrollWidth*.746-pan.clientWidth/2;
+      pan.scrollTop=pan.scrollHeight*.756-pan.clientHeight/2;
+    }
   }
   const smaller=button('−',()=>fitZoom(zoom/2));
   smaller.setAttribute('aria-label','Uitzoomen');
-  const bigger=button('+',()=>fitZoom(zoom*2));
+  const bigger=button('+',()=>fitZoom(Math.min(limit(),zoom*2)));
   bigger.setAttribute('aria-label','Inzoomen');
   const closeImage=button('Sluiten',()=>viewer.close());
   closeImage.autofocus=true;
   controlsZoom.append(smaller,bigger,button('Passend',()=>fitZoom(1)),closeImage);
   viewer.append(controlsZoom,pan);
   document.body.append(viewer);
-  large.onload=()=>{ if(viewer.open) fitZoom(1); };
+  large.onload=showMap;
   window.addEventListener('resize',()=>{
     if(viewer.open && large.naturalWidth) fitZoom(zoom);
   });
@@ -783,15 +817,20 @@
     const trigger=button('',()=>{
       viewer.setAttribute('aria-label',image.alt);
       large.alt=image.alt;
+      large.dataset.map=image.dataset.map || '';
       large.src=image.src;
       viewer.showModal();
-      if(large.complete && large.naturalWidth) fitZoom(1);
+      if(large.complete) showMap();
     });
     trigger.className='wa-enlarge';
     trigger.setAttribute('aria-label','Vergroot afbeelding van '+image.alt);
     trigger.setAttribute('aria-haspopup','dialog');
     image.before(trigger);
-    trigger.append(image);
+    if(image.dataset.map==='1'){
+      const detail=el('span','','wa-detail');
+      detail.append(image);
+      trigger.append(detail);
+    } else trigger.append(image);
   }
   // Pas de lopende tekst pas aan nadat alle losse bronpassages zijn opgebouwd.
 
@@ -960,22 +999,21 @@
   locator.append(riverComparison);
   let currentSite=null;
   let previous=-2;
-  function followPassage(i,top,bottom,mark) {
-    if(i!==previous){
-      previous=i;
-      dates.classList.toggle('is-reading',i>=0);
-      if(i>=0) year.textContent=labels[i+14]+' · '+years[i];
-      riverComparison.hidden=i!==4;
-      links.forEach((a,n)=>{
-        if(milestones[n]===i) a.setAttribute('aria-current','location');
-        else a.removeAttribute('aria-current');
-      });
-    }
-    if(i<0) return;
+  function followPassage(i) {
+    if(i===previous) return;
+    previous=i;
+    dates.classList.toggle('is-reading',i>=0);
+    if(i>=0) year.textContent=labels[i+14]+' · '+years[i];
+    riverComparison.hidden=i!==4;
     const k=milestones.filter(n=>n<=i).length-1;
-    const t=Math.min(1,Math.max(0,(mark-top)/Math.max(1,bottom-top)));
-    const part=i===22 ? k : k+(i+t-milestones[k])/(milestones[k+1]-milestones[k]);
-    track.style.setProperty('--read',(part/(links.length-1)*100).toFixed(2)+'%');
+    links.forEach((a,n)=>{
+      if(n===k) a.setAttribute('aria-current','step');
+      else a.removeAttribute('aria-current');
+    });
+    track.style.setProperty('--read',Math.max(0,k)/(links.length-1)*100+'%');
+  }
+  function positionMarker(marker,x,y){
+    marker.style.transform='translate3d('+x/6+'%,'+y/6+'%,0)';
   }
   function showRegion(site) {
     if(currentSite===site) return;
@@ -984,8 +1022,7 @@
     if(!site) return;
     const [name,x,y]=site;
     areaLabel.textContent=name;
-    point.style.left=x/6+'%';
-    point.style.top=y/6+'%';
+    positionMarker(point,x,y);
   }
   let pending=false;
   function updateProgress() {
@@ -999,7 +1036,7 @@
       const tops=index===1 ? letters.map(node=>node.getBoundingClientRect().top) : [];
       const eventIndex=tops.filter(y=>y<=mark).length-1;
       if(desktop.matches) {
-        followPassage(eventIndex,tops[eventIndex],tops[eventIndex+1] ?? positions[2],mark);
+        followPassage(eventIndex);
         showRegion(eventIndex<0 ? null : placeFor(eventIndex+14));
         entries.forEach((entry,i)=>{
           if(i===index) entry.setAttribute('aria-current','location');
@@ -1016,8 +1053,7 @@
         placeName.textContent=place;
         readingContext.classList.toggle('has-place',!!site);
         if(site){
-          readingMarker.style.left=site[1]/6+'%';
-          readingMarker.style.top=site[2]/6+'%';
+          positionMarker(readingMarker,site[1],site[2]);
         }
       }
       const currentTitle=root.getBoundingClientRect().top<innerHeight*.26?'Verdieping':

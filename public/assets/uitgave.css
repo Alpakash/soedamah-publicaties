@@ -5,9 +5,9 @@
 }
 html { scroll-behavior:auto; }
 .edition {
-  --paper:#fff; --paper-deep:#edf2ef; --card:#fff; --ink:#192e34;
+  --paper:#fbf7ef; --paper-deep:#f1e8da; --card:#fffdf8; --ink:#192e34;
   --accent:#075e65; --accent-dark:#10444a; --accent-soft:#e5f1ee;
-  --muted:#465e64; --line:#c8d6d3; --gold-dark:#853819; --gold:#a8552c;
+  --muted:#465e64; --line:#d9ceba; --gold-dark:#853819; --gold:#a8552c;
   --sans:Manrope,system-ui,sans-serif; --serif:var(--sans);
   background:var(--paper); overflow-wrap:anywhere; font-size:1.04rem; font-weight:500;
 }
@@ -232,7 +232,7 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
   .article-meta .badge,.article-meta .article-date { font-size:.94rem; }
   .edition .article-hero { border-radius:5px; }
   .edition .front { gap:1.8rem; padding-bottom:2.2rem; }
-  .front .spotlight { border:0; background:#f1f6f5; border-radius:8px; padding:0 1rem; }
+  .front .spotlight { border:0; background:var(--paper-deep); border-radius:8px; padding:0 1rem; }
   .spotlight .book-cover { box-shadow:0 4px 10px #17393520; }
   .latest { border-top:0; padding-top:0; }
   .edition .section-title { font-size:1.5rem; }
