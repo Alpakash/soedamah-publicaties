@@ -744,6 +744,55 @@
     if(!node.textContent.trim()) node.remove();
     break;
   }
+  // Alleen de drie afbeeldingen in de lopende tekst krijgen een vergrotingsvenster.
+  const viewer=el('dialog','','wa-viewer');
+  const controlsZoom=el('div','','wa-controls');
+  const pan=el('div','','wa-pan');
+  pan.tabIndex=0;
+  pan.setAttribute('role','region');
+  pan.setAttribute('aria-label','Afbeelding verschuiven');
+  const large=el('img','');
+  pan.append(large);
+  let zoom=1;
+  function fitZoom(factor){
+    const x=(pan.scrollLeft+pan.clientWidth/2)/pan.scrollWidth;
+    const y=(pan.scrollTop+pan.clientHeight/2)/pan.scrollHeight;
+    zoom=factor;
+    const ratio=large.naturalWidth/large.naturalHeight;
+    large.style.width=Math.min(pan.clientWidth,pan.clientHeight*ratio)*zoom+'px';
+    pan.scrollLeft=pan.scrollWidth*x-pan.clientWidth/2;
+    pan.scrollTop=pan.scrollHeight*y-pan.clientHeight/2;
+    smaller.disabled=zoom<=1;
+    bigger.disabled=zoom>=4;
+  }
+  const smaller=button('−',()=>fitZoom(zoom/2));
+  smaller.setAttribute('aria-label','Uitzoomen');
+  const bigger=button('+',()=>fitZoom(zoom*2));
+  bigger.setAttribute('aria-label','Inzoomen');
+  const closeImage=button('Sluiten',()=>viewer.close());
+  closeImage.autofocus=true;
+  controlsZoom.append(smaller,bigger,button('Passend',()=>fitZoom(1)),closeImage);
+  viewer.append(controlsZoom,pan);
+  document.body.append(viewer);
+  large.onload=()=>{ if(viewer.open) fitZoom(1); };
+  window.addEventListener('resize',()=>{
+    if(viewer.open && large.naturalWidth) fitZoom(zoom);
+  });
+  for(const image of body.querySelectorAll('img')){
+    if(!plates.includes(image.alt)) continue;
+    const trigger=button('',()=>{
+      viewer.setAttribute('aria-label',image.alt);
+      large.alt=image.alt;
+      large.src=image.src;
+      viewer.showModal();
+      if(large.complete && large.naturalWidth) fitZoom(1);
+    });
+    trigger.className='wa-enlarge';
+    trigger.setAttribute('aria-label','Vergroot afbeelding van '+image.alt);
+    trigger.setAttribute('aria-haspopup','dialog');
+    image.before(trigger);
+    trigger.append(image);
+  }
   // Pas de lopende tekst pas aan nadat alle losse bronpassages zijn opgebouwd.
 
   for(const node of between(heads[0],heads[7])){

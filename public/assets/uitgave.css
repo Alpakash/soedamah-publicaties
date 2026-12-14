@@ -11,7 +11,7 @@ html { scroll-behavior:auto; }
   --sans:Manrope,system-ui,sans-serif; --serif:var(--sans);
   background:var(--paper); overflow-wrap:anywhere; font-size:1.04rem; font-weight:500;
 }
-.wrap { max-width:1360px; padding-inline:clamp(16px,4.6vw,32px); }
+.wrap { max-width:1500px; padding-inline:clamp(16px,4.6vw,32px); }
 main.wrap { padding-top:0; }
 .edition :where(div,span,article,section,figure,form,details,nav,aside,button,input,select) { min-width:0; }
 .edition :where(img,svg,input,select,button,textarea,fieldset) { max-width:100%; }
@@ -299,3 +299,10 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 .article-body figure { margin-inline:0; }
 .article-body figure img { margin-inline:auto; }
 .article-caption { font-size:.96rem; line-height:1.5; color:var(--muted); margin:-.9rem 0 1.5rem; }
+
+@media screen and (min-width:1360px) {
+  .article-detail:not(.wg-ready), .article-detail + .author-mini,
+  .edition .companion, .edition .companion + .author-mini {
+    max-width:clamp(760px,calc(100vw - 600px),800px);
+  }
+}
