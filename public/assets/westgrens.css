@@ -596,8 +596,8 @@ body:has(.wg-ready) main.wrap { padding-top:0; }
     border-radius:.2rem; position:relative;
   }
   .wa-mini span::before {
-    content:""; position:absolute; left:0; top:0; width:.6rem; height:.6rem; border-radius:50%;
-    transform:translate(-50%,-50%); background:#a83d14; border:1.5px solid white;
+    content:""; position:absolute; left:0; top:0; width:.375rem; height:.375rem; border-radius:50%;
+    transform:translate(-50%,-50%); background:#a83d14; border:1px solid white;
   }
   .wg-ready .article-body > * { scroll-margin-top:5rem; }
 }
