@@ -17,7 +17,7 @@ if ($withMap) {
         <?php if ($withMap): ?><span>Met kaart</span>
         <?php elseif (article_in_media($article)): ?><span>In de media</span><?php endif; ?>
       </span>
-      <h3><?= e($article['title']) ?> <span aria-hidden="true">→</span></h3>
+      <h3><?= e($article['title']) ?><span aria-hidden="true">&nbsp;→</span></h3>
       <?php if ($summary !== ''): ?><p><?= e($summary) ?></p><?php endif; ?>
     </div>
     <?php if ($article['cover_file'] !== ''): ?>

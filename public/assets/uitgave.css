@@ -74,7 +74,7 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 .spotlight { border-block:1px solid var(--line); }
 .spotlight a { height:100%; display:flex; align-items:center; gap:1.15rem; padding:1rem 0; }
 .spotlight .book-cover { width:29%; flex:none; }
-.spotlight h2 { font-size:1.36rem; margin:.4rem 0; }
+.spotlight h2 { font-size:1.31rem; margin:.4rem 0; }
 .spotlight p { font-size:1.02rem; }
 .edition-price { display:block; margin-top:.65rem; color:var(--accent); font-weight:750; font-size:.94rem; }
 .front a:hover h2,.story-row a:hover h3,.book-card:hover .book-title { color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; }
@@ -163,6 +163,7 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 .book-detail-cover { max-width:min(100%,290px); }
 .fragment { margin-bottom:.8rem; }
 .buy-box { margin:0 0 1.75rem; }
+.buy-box .buy-note { margin-block:.6rem; }
 .btn { min-height:46px; border-radius:4px; white-space:normal; }
 .cart-page { margin:2rem auto; }
 .cart-row,.form-actions,.cart-summary-row,.deck-controls { flex-wrap:wrap; }

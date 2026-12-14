@@ -22,7 +22,7 @@ include APP_ROOT . '/app/templates/header.php';
           <img src="<?= e(url('uploads/articles/' . $lead['cover_file'])) ?>" alt="" fetchpriority="high">
         <?php endif; ?>
         <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Uit het proefschrift · Met kaart' : 'Nieuwste artikel' ?></span>
-        <h2><?= e($lead['slug'] === WESTGRENS_SLUG ? 'De Surinaams-Guyanese grens' : $lead['title']) ?> <span aria-hidden="true">→</span></h2>
+        <h2><?= e($lead['slug'] === WESTGRENS_SLUG ? 'De Surinaams-Guyanese grens' : $lead['title']) ?><span aria-hidden="true">&nbsp;→</span></h2>
         <p><?= e($lead['slug'] === WESTGRENS_SLUG
           ? 'Welke rivier moet de grens volgen? Volg de loop van de Corantijn en ontdek waarom Suriname en Guyana de kaarten anders lezen.'
           : ($lead['excerpt'] ?: article_excerpt_from_body($lead['body_html'], 155))) ?></p>
@@ -37,7 +37,7 @@ include APP_ROOT . '/app/templates/header.php';
         <?php endif; ?>
         <div>
           <span class="rubric">Uitgelicht boek</span>
-          <h2><?= e($featured['title']) ?> <span aria-hidden="true">→</span></h2>
+          <h2><?= e($featured['title']) ?><span aria-hidden="true">&nbsp;→</span></h2>
           <p><?= e($featured['subtitle']) ?></p>
           <span class="edition-price"><?= book_orderable($featured)
              ? e(format_price((int) $featured['price_cents'])) . ' · ' . e(book_formats_label($featured))
