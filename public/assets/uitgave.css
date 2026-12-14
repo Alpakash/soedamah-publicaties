@@ -178,7 +178,11 @@ h1 { font-size:clamp(2rem,4.5vw,3.8rem); margin-block:1.1rem; }
 
 .edition { font-optical-sizing:auto; }
 .brand-name { font-weight:550; letter-spacing:-.05em; }
-.lead .river-art { height:auto; aspect-ratio:720/380; }
+.lead .river-art,.stories .story-row:first-of-type img.river-art,.story-row img.river-art {
+  height:auto; aspect-ratio:900/558;
+}
+.front .lead-source { margin-top:.85rem; font-size:1rem; color:var(--muted); }
+.lead-source cite { font-style:normal; font-weight:700; }
 .lead h2,.story-row h3,.article-detail h1 { font-weight:530; }
 .lead h2 { font-size:clamp(2.35rem,4.2vw,3.8rem); margin-block:.65rem; line-height:1.04; }
 .lead p { color:var(--ink); }

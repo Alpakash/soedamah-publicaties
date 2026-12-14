@@ -14,11 +14,14 @@ $illustration = match ($article['slug']) {
 };
 $image = $article['cover_file'] !== '' ? url('uploads/articles/' . $article['cover_file'])
     : ($illustration ? asset_url('assets/' . $illustration) : null);
+if ($withMap) {
+    $image = asset_url('assets/corantijn.webp');
+}
 ?>
 <article class="story-row">
   <a href="<?= e(article_url($article['slug'])) ?>">
     <?php if ($image): ?>
-      <img src="<?= e($image) ?>" alt="" <?= $withMap ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+      <img src="<?= e($image) ?>" alt="" <?= $withMap ? 'class="river-art" width="900" height="558" fetchpriority="high"' : 'loading="lazy"' ?>>
     <?php endif; ?>
     <div>
       <span class="story-meta">

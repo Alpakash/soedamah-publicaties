@@ -19,15 +19,18 @@ include APP_ROOT . '/app/templates/header.php';
     <article class="lead">
       <a href="<?= e(article_url($lead['slug'])) ?>">
         <?php if ($lead['slug'] === WESTGRENS_SLUG): ?>
-          <img class="river-art" src="<?= e(asset_url('assets/samenvloeiing.svg')) ?>" alt="De New River en de Coeroeni komen samen in de Corantijn. Het gebied tussen de rivieren is betwist." width="720" height="380" fetchpriority="high">
+          <img class="river-art" src="<?= e(asset_url('assets/corantijn.webp')) ?>" alt="Kaart van Guyana en Suriname. Het betwiste gebied ligt in het zuiden tussen de New River en de Coeroeni." width="900" height="558" fetchpriority="high">
         <?php elseif ($lead['cover_file'] !== ''): ?>
           <img src="<?= e(url('uploads/articles/' . $lead['cover_file'])) ?>" alt="" fetchpriority="high">
         <?php endif; ?>
-        <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Hoofdstuk 2 · Met kaart' : 'Nieuwste artikel' ?></span>
+        <span class="rubric"><?= $lead['slug'] === WESTGRENS_SLUG ? 'Geschiedenis en internationaal recht' : 'Nieuwste artikel' ?></span>
         <h2><?= e($lead['slug'] === WESTGRENS_SLUG ? 'De Surinaams-Guyanese grens' : $lead['title']) ?><span aria-hidden="true">&nbsp;→</span></h2>
         <p><?= e($lead['slug'] === WESTGRENS_SLUG
-          ? 'De New River is bijna twee keer zo breed als de Coeroeni. Welke rivier moet de grens volgen?'
+          ? 'In 1871 blijkt de New River bijna twee keer zo breed als de Coeroeni. Waarom tekenen de geologen dan de smallere rivier als hoofdloop?'
           : ($lead['excerpt'] ?: article_excerpt_from_body($lead['body_html'], 155))) ?></p>
+        <?php if ($lead['slug'] === WESTGRENS_SLUG): ?>
+          <p class="lead-source">Uit hoofdstuk 2 van het proefschrift <cite>Suriname compleet?</cite> van Lachman Soedamah.</p>
+        <?php endif; ?>
       </a>
     </article>
   <?php endif; ?>
